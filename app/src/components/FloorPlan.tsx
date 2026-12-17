@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Dict } from '../i18n/strings';
 
 export type FloorCellRaw = [
   string,
@@ -47,9 +48,7 @@ interface FloorPlanProps {
   building: string;
   floor: number;
   selectedRoom: string | null;
-  searchPlaceholder: string;
-  floorLabel: string;
-  closedFloorsNote: string;
+  t: Dict;
   onSelectFloor: (b: string, f: number, roomId: string | null) => void;
 }
 
@@ -58,9 +57,7 @@ export function FloorPlan({
   building,
   floor,
   selectedRoom,
-  searchPlaceholder,
-  floorLabel,
-  closedFloorsNote,
+  t,
   onSelectFloor
 }: FloorPlanProps) {
   const [query, setQuery] = useState('');
@@ -82,12 +79,12 @@ export function FloorPlan({
 
   const cells = useMemo(() => {
     return floorData.c.map((raw, i) => {
-      const [t, x, y, w, h, v, p, lp] = raw;
-      const id = t === 'r' && v ? v : null;
+      const [tCell, x, y, w, h, v, p, lp] = raw;
+      const id = tCell === 'r' && v ? v : null;
       const meta = id ? bundle.rooms[id] : undefined;
       return {
         i,
-        t,
+        t: tCell,
         x,
         y,
         w,
@@ -111,8 +108,8 @@ export function FloorPlan({
     for (const [bk, fls] of Object.entries(bundle.floors)) {
       for (const [fKey, fl] of Object.entries(fls)) {
         for (const raw of fl.c) {
-          const [t, , , , , v] = raw;
-          if (t !== 'r' || !v) continue;
+          const [tCell, , , , , v] = raw;
+          if (tCell !== 'r' || !v) continue;
           const meta = bundle.rooms[v] || {};
           const lab = (meta.l || v).toLowerCase();
           if (lab.includes(q) || (meta.i || '').toLowerCase().includes(q)) {
@@ -128,7 +125,12 @@ export function FloorPlan({
       const flNum = Number(m[2]);
       if (bundle.buildings[bk]?.floors.includes(flNum)) {
         onSelectFloor(bk, flNum, null);
-        setSearchMsg(`Каб. ${q}: корпус ${m[1]}, этаж ${flNum} (ориентируйся по табличкам на этаже).`);
+        setSearchMsg(
+          t.roomNotMarkedTpl
+            .replace('{room}', q)
+            .replace('{b}', m[1])
+            .replace('{f}', String(flNum))
+        );
       }
     }
   };
@@ -162,6 +164,19 @@ export function FloorPlan({
   const activeCell = selectedRoom ? cells.find((c) => c.id === selectedRoom) : null;
   const outPoints = floorData.out?.map((q) => q.join(',')).join(' ') || '';
 
+  const floorNote =
+    building === 'b1'
+      ? floor === 1
+        ? t.floorNote1
+        : floor === 3
+          ? t.floorNote3
+          : floor === 7
+            ? t.floorNote7
+            : floor === 8
+              ? t.floorNote8
+              : ''
+      : '';
+
   return (
     <div class="fp-box">
       <div class="row">
@@ -170,14 +185,14 @@ export function FloorPlan({
           class={`chip ${building === 'b1' ? 'on' : ''}`}
           onClick={() => onSelectFloor('b1', 1, null)}
         >
-          Корпус 1
+          {t.building1}
         </button>
         <button
           type="button"
           class={`chip ${building === 'b3' ? 'on' : ''}`}
           onClick={() => onSelectFloor('b3', 1, null)}
         >
-          Корпус 3
+          {t.building3}
         </button>
       </div>
 
@@ -185,7 +200,7 @@ export function FloorPlan({
         class="input"
         type="search"
         value={query}
-        placeholder={searchPlaceholder}
+        placeholder={t.searchRoom}
         onInput={(e) => handleSearch((e.target as HTMLInputElement).value)}
       />
 
@@ -198,17 +213,17 @@ export function FloorPlan({
               class={`chip ${floor === f ? 'on' : ''}`}
               onClick={() => onSelectFloor(building, f, null)}
             >
-              {floorLabel} {f}
+              {t.floor} {f}
             </button>
           ) : (
             <button
               key={String(f)}
               type="button"
               class="chip dis"
-              title={closedFloorsNote}
-              onClick={() => setSearchMsg(closedFloorsNote)}
+              title={t.floorsClosed}
+              onClick={() => setSearchMsg(t.floorsClosed)}
             >
-              {floorLabel} {f}
+              {t.floor} {f}
             </button>
           )
         )}
@@ -224,7 +239,7 @@ export function FloorPlan({
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           role="img"
-          aria-label={`План этажа ${floor}`}
+          aria-label={`${t.floor} ${floor}`}
         >
           {floorData.plan ? (
             <>
@@ -325,7 +340,6 @@ export function FloorPlan({
             </>
           )}
 
-          {/* Room labels */}
           {cells.map((c) => {
             if (!c.lab) return null;
             const isSel = !!c.id && c.id === selectedRoom;
@@ -345,7 +359,6 @@ export function FloorPlan({
             );
           })}
 
-          {/* Corridor / hall labels */}
           {(floorData.tx || []).map(([x, y, txt, rot, dx, dy], idx) => {
             const lx = x + (dx || 0);
             const ly = y + (dy || 0);
@@ -365,15 +378,15 @@ export function FloorPlan({
         </svg>
 
         <div class="fp-zoom">
-          <button type="button" aria-label="Увеличить" onClick={() => setZoom((z) => Math.min(4, z * 1.4))}>
+          <button type="button" aria-label="+" onClick={() => setZoom((z) => Math.min(4, z * 1.4))}>
             +
           </button>
-          <button type="button" aria-label="Уменьшить" onClick={() => setZoom((z) => Math.max(0.8, z / 1.4))}>
+          <button type="button" aria-label="-" onClick={() => setZoom((z) => Math.max(0.8, z / 1.4))}>
             −
           </button>
           <button
             type="button"
-            aria-label="Сбросить масштаб"
+            aria-label="Reset"
             onClick={() => {
               setZoom(1);
               setPan({ x: 0, y: 0 });
@@ -384,19 +397,18 @@ export function FloorPlan({
         </div>
       </div>
 
-      {bundle.notes[building]?.[String(floor)] && (
-        <p class="small muted">{bundle.notes[building][String(floor)]}</p>
-      )}
+      {floorNote && <p class="small muted">{floorNote}</p>}
 
       {activeCell && (
-        <div class="card">
-          <strong>{activeCell.lab}</strong>
-          <p class="small">
-            {activeCell.meta?.i || `Аудитория ${activeCell.lab} · этаж ${floor}.`}
-          </p>
+        <div class="box">
+          <b>{activeCell.lab}</b>
+          <span class="small">
+            {activeCell.meta?.i ||
+              t.roomInfoTpl.replace('{room}', activeCell.lab || '').replace('{floor}', String(floor))}
+          </span>
         </div>
       )}
-      {searchMsg && <div class="card small">{searchMsg}</div>}
+      {searchMsg && <div class="box small">{searchMsg}</div>}
     </div>
   );
 }

@@ -1,11 +1,29 @@
 {
   "imo": {
-    "name": "Институт международного образования (ИМО)",
-    "rooms": "1401, 1404, 1405 (4 этаж, главный корпус)",
+    "name": {
+      "ru": "Институт международного образования (ИМО)",
+      "en": "Institute of International Education (IMO)",
+      "ar": "معهد التعليم الدولي (IMO)",
+      "bn": "ইনস্টিটিউট অব ইন্টারন্যাশনাল এডুকেশন (IMO)",
+      "tk": "Halkara bilim instituty (IMO)"
+    },
+    "rooms": {
+      "ru": "Каб. 1401, 1404, 1405 (4 этаж, главный корпус)",
+      "en": "Rooms 1401, 1404, 1405 (floor 4, Main building)",
+      "ar": "غرف 1401، 1404، 1405 (الطابق 4، المبنى الرئيسي)",
+      "bn": "রুম 1401, 1404, 1405 (৪র্থ তলা, মূল ভবন)",
+      "tk": "Otaglar 1401, 1404, 1405 (4-nji gat, baş bina)"
+    },
     "visaRoom": "1401",
     "phone": "+7 (495) 811-01-01",
     "email": "imo@rguk.ru",
-    "hours": "Пн–Пт 10:00–18:00",
+    "hours": {
+      "ru": "Пн–Пт 10:00–18:00",
+      "en": "Mon–Fri 10:00–18:00",
+      "ar": "الاثنين–الجمعة 10:00–18:00",
+      "bn": "সোম–শুক্র 10:00–18:00",
+      "tk": "Duş–Anna 10:00–18:00"
+    },
     "source": "https://rguk.ru/",
     "checkedAt": "2026-10-21"
   },
@@ -13,166 +31,616 @@
     {
       "id": "b1",
       "kind": "b",
-      "name": "Главный корпус (Корпус 1)",
-      "type": "Учебный корпус",
-      "has": "ИМО (4 этаж, каб. 1401), деканаты (7 этаж), спортзалы, библиотека, кафе",
-      "addr": "Москва, ул. Малая Калужская, д. 1",
-      "metro": "м. Шаболовская (7 мин пешком)",
       "indoor": true,
-      "coords": [55.7185, 37.6042]
-    },
-    {
-      "id": "b2",
-      "kind": "b",
-      "name": "Корпус 2",
-      "type": "Учебный корпус",
-      "has": "Учебные аудитории",
-      "addr": "Москва, Малый Калужский пер., д. 2, стр. 1",
-      "metro": "м. Шаболовская (8 мин пешком)",
-      "indoor": false,
-      "coords": [55.7192, 37.6031]
+      "addr": "Москва, ул. Малая Калужская, д. 1",
+      "name": {
+        "ru": "Корпус № 1 (Главный / ИИТиЦТ)",
+        "en": "Building 1 (Main / IITiCT)",
+        "ar": "المبنى رقم 1 (الرئيسي / IITiCT)",
+        "bn": "ভবন ১ (মূল ভবন / IITiCT)",
+        "tk": "1-nji bina (Baş bina / IITiCT)"
+      },
+      "has": {
+        "ru": "ИМО (4 этаж, каб. 1401), деканаты ИИТиЦТ (7 этаж), спортзалы, библиотека, кафе",
+        "en": "IMO office (floor 4, room 1401), dean’s offices (floor 7), gyms, library, cafe",
+        "ar": "مكتب IMO (الطابق 4، غرفة 1401)، العمادة (الطابق 7)، الصالات الرياضية، المكتبة، المقهى",
+        "bn": "IMO অফিস (তলা ৪, রুম 1401), ডিন অফিস (তলা ৭), জিম, লাইব্রেরি, ক্যাফে",
+        "tk": "IMO (4-nji gat, 1401), dekanat (7-nji gat), sport zallar, kitaphana, kafe"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 7 мин пешком",
+        "en": "Shabolovskaya metro · 7 min walk",
+        "ar": "مترو شابولوفسكايا · 7 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ৭ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 7 min pyýada"
+      },
+      "howTo": {
+        "ru": "Выход из м. Шаболовская → иди прямо по ул. Академика Петровского (~500 м) → главный корпус по левую руку, вход со стороны ул. Малая Калужская.",
+        "en": "Exit Shabolovskaya metro → walk straight along Akademika Petrovskogo St. (~500 m) → Main building is on the left, entrance from Malaya Kaluzhskaya St.",
+        "ar": "اخرج من مترو شابولوفسكايا → امشِ مباشرة في شارع أكاديميكا بتروفسكوغو (~500 م) → المبنى الرئيسي على يسارك، المدخل من شارع مالايا كالوجسكايا.",
+        "bn": "শাবোলোভস্কায়া মেট্রো থেকে বের হয়ে Akademika Petrovskogo St. ধরে ~500 মিটার সোজা হাঁটুন → বাম পাশে মূল ভবন, প্রবেশদ্বার Malaya Kaluzhskaya St.-এর দিকে।",
+        "tk": "Şabolowskaýa metrodan çykyp, Akademik Petrowskiý köçesinden göni (~500 m) ýöräň → çep tarapda baş bina, giriş Malaýa Kalužskaýa köçesinden."
+      }
     },
     {
       "id": "b3",
       "kind": "b",
-      "name": "Корпус 3",
-      "type": "Учебный корпус",
-      "has": "Кафедра компьютерного дизайна (3 этаж), швейная мастерская (2 этаж)",
-      "addr": "Москва, Малый Калужский пер., д. 2, стр. 6",
-      "metro": "м. Шаболовская (9 мин пешком)",
       "indoor": true,
-      "coords": [55.7196, 37.6025]
+      "addr": "Москва, Малый Калужский пер., д. 2, стр. 6",
+      "name": {
+        "ru": "Корпус № 3",
+        "en": "Building 3",
+        "ar": "المبنى رقم 3",
+        "bn": "ভবন ৩",
+        "tk": "3-nji bina"
+      },
+      "has": {
+        "ru": "Кафедра компьютерного дизайна (3 этаж), швейная мастерская (2 этаж)",
+        "en": "Department of Computer Design (floor 3), sewing workshop (floor 2)",
+        "ar": "قسم التصميم بالحاسوب (الطابق 3)، ورشة الخياطة (الطابق 2)",
+        "bn": "কম্পিউটার ডিজাইন বিভাগ (তলা ৩), সেলাই ওয়ার্কশপ (তলা ২)",
+        "tk": "Kompýuter dizaýn kafedrasy (3-nji gat), tikiş ussahanasy (2-nji gat)"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 7 мин пешком",
+        "en": "Shabolovskaya metro · 7 min walk",
+        "ar": "مترو شابولوفسكايا · 7 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ৭ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 7 min pyýada"
+      },
+      "howTo": {
+        "ru": "От м. Шаболовская по ул. Академика Петровского (~450 м) — здание сразу перед Главным корпусом по левую сторону.",
+        "en": "From Shabolovskaya metro along Akademika Petrovskogo St. (~450 m) — right before the Main building on the left.",
+        "ar": "من مترو شابولوفسكايا عبر شارع أكاديميكا بتروفسكوغو (~450 م) — المبنى مباشرة قبل المبنى الرئيسي على اليسار.",
+        "bn": "শাবোলোভস্কায়া মেট্রো থেকে Akademika Petrovskogo St. ধরে ~450 মিটার → মূল ভবনের ঠিক আগে বাম পাশে।",
+        "tk": "Şabolowskaýa metrodan Akademik Petrowskiý köçesi boýunça ~450 m → baş binanyň öňünde çep tarapda."
+      }
+    },
+    {
+      "id": "b2",
+      "kind": "b",
+      "indoor": false,
+      "addr": "Москва, Малый Калужский пер., д. 2, стр. 1",
+      "name": {
+        "ru": "Корпус № 2 (Колледж)",
+        "en": "Building 2 (College)",
+        "ar": "المبنى رقم 2 (الكلية)",
+        "bn": "ভবন ২ (কলেজ)",
+        "tk": "2-nji bina (Kollej)"
+      },
+      "has": {
+        "ru": "Колледж РГУ и учебные аудитории (во дворе за Корпусом 1)",
+        "en": "RGU College and classrooms (in the courtyard behind Building 1)",
+        "ar": "كلية الجامعة والقاعات الدراسية (في الفناء خلف المبنى 1)",
+        "bn": "কলেজ ও ক্লাসরুম (ভবন ১-এর পেছনের চত্বরে)",
+        "tk": "RGU kolleji we okuw otaglary (1-nji binanyň howlusynda)"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 8 мин пешком",
+        "en": "Shabolovskaya metro · 8 min walk",
+        "ar": "مترو شابولوفسكايا · 8 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ৮ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 8 min pyýada"
+      },
+      "howTo": {
+        "ru": "От м. Шаболовская иди по ул. Шаболовка и поверни направо в Малый Калужский пер., либо пройди через двор за Корпусом 1.",
+        "en": "From Shabolovskaya metro walk down Shabolovka St. and turn right into Maly Kaluzhsky Lane, or walk via the courtyard behind Building 1.",
+        "ar": "من مترو شابولوفسكايا اتجه في شارع شابولوفكا ثم انعطف يميناً إلى زقاق مالي كالوجسكي، أو عبر الفناء خلف المبنى 1.",
+        "bn": "শাবোলোভস্কায়া মেট্রো থেকে Shabolovka St. ধরে ডানে Maly Kaluzhsky Lane-এ ঢুকুন অথবা ভবন ১-এর পেছনের চত্বর দিয়ে যান।",
+        "tk": "Şabolowskaýa metrodan Şabolowka köçesi boýunça ýöräp, Malyý Kalužskiý geçelgesine saga öwrüliň."
+      }
+    },
+    {
+      "id": "b4",
+      "kind": "b",
+      "indoor": false,
+      "addr": "Москва, Малый Калужский пер., д. 2, стр. 4",
+      "name": {
+        "ru": "Корпус № 4",
+        "en": "Building 4",
+        "ar": "المبنى رقم 4",
+        "bn": "ভবন ৪",
+        "tk": "4-nji bina"
+      },
+      "has": {
+        "ru": "Учебные аудитории и кафедры (вдоль Малого Калужского переулка)",
+        "en": "Classrooms and departments (along Maly Kaluzhsky Lane)",
+        "ar": "قاعات دراسية وأقسام (على طول زقاق مالي كالوجسكي)",
+        "bn": "ক্লাসরুম ও বিভাগসমূহ (Maly Kaluzhsky Lane বরাবর)",
+        "tk": "Okuw otaglary we kafedralar (Malyý Kalužskiý geçelgesi)"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 9 мин пешком",
+        "en": "Shabolovskaya metro · 9 min walk",
+        "ar": "مترو شابولوفسكايا · 9 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ৯ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 9 min pyýada"
+      },
+      "howTo": {
+        "ru": "Иди от м. Шаболовская по ул. Шаболовка до поворота на Малый Калужский переулок, далее вдоль переулка за Корпусом 2.",
+        "en": "Walk from Shabolovskaya metro along Shabolovka St. to Maly Kaluzhsky Lane, then continue past Building 2.",
+        "ar": "امشِ من مترو شابولوفسكايا عبر شارع شابولوفكا إلى زقاق مالي كالوجسكي ثم تابع بعد المبنى 2.",
+        "bn": "শাবোলোভস্কায়া মেট্রো থেকে Shabolovka St. হয়ে Maly Kaluzhsky Lane-এ গিয়ে ভবন ২-এর পরে।",
+        "tk": "Şabolowskaýa metrodan Şabolowka köçesinden Malyý Kalužskiý geçelgesine öwrülip, 2-nji binanyň arkasyna geçiň."
+      }
+    },
+    {
+      "id": "iht",
+      "kind": "b",
+      "indoor": false,
+      "addr": "Москва, Малый Калужский пер., д. 2, стр. 8",
+      "name": {
+        "ru": "ИХТиПЭ (учебный корпус)",
+        "en": "IKhTiPE (Chemical Tech & Ecology)",
+        "ar": "معهد التكنولوجيا الكيميائية (IKhTiPE)",
+        "bn": "IKhTiPE ভবন",
+        "tk": "IHTiPE (okuw binasy)"
+      },
+      "has": {
+        "ru": "Институт химических технологий и промышленной экологии (рядом с Корпусом 4)",
+        "en": "Institute of Chemical Technologies & Industrial Ecology (next to Building 4)",
+        "ar": "معهد التكنولوجيا الكيميائية والبيئة الصناعية (بجوار المبنى 4)",
+        "bn": "কেমিক্যাল টেকনোলজি ও ইকোলজি ইনস্টিটিউট (ভবন ৪-এর পাশে)",
+        "tk": "Himiýa tehnologiýalary we senagat ekologiýasy instituty (4-nji binanyň ýanynda)"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 9 мин пешком",
+        "en": "Shabolovskaya metro · 9 min walk",
+        "ar": "مترو شابولوفسكايا · 9 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ৯ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 9 min pyýada"
+      },
+      "howTo": {
+        "ru": "От м. Шаболовская по ул. Шаболовка поверни на Малый Калужский пер. — корпус ИХТиПЭ находится справа от Корпуса 4.",
+        "en": "Turn from Shabolovka St. into Maly Kaluzhsky Lane — IKhTiPE building is right next to Building 4.",
+        "ar": "انعطف من شارع شابولوفكا إلى زقاق مالي كالوجسكي — مبنى IKhTiPE بجوار المبنى 4 مباشرة.",
+        "bn": "Shabolovka St. থেকে Maly Kaluzhsky Lane-এ ঢুকলেই ভবন ৪-এর ঠিক পাশে।",
+        "tk": "Şabolowka köçesinden Malyý Kalužskiý geçelgesine öwrüliň — 4-nji binanyň sag tarapynda."
+      }
+    },
+    {
+      "id": "b6",
+      "kind": "b",
+      "indoor": false,
+      "addr": "Москва, ул. Донская, д. 39, корп. 4",
+      "name": {
+        "ru": "Корпус № 6",
+        "en": "Building 6",
+        "ar": "المبنى رقم 6",
+        "bn": "ভবন ৬",
+        "tk": "6-njy bina"
+      },
+      "has": {
+        "ru": "Учебный корпус через ул. Шаболовка, рядом с санаторием-профилакторием и Общежитием № 2",
+        "en": "Study building across Shabolovka St., next to the university clinic and Dormitory 2",
+        "ar": "مبنى دراسي عبر شارع شابولوفكا، بجوار المصحة والسكن الطلابي رقم 2",
+        "bn": "Shabolovka St.-এর ওপারে, হোস্টেল ২-এর পাশে একাডেমিক ভবন",
+        "tk": "Şabolowka köçesiniň aňyrsynda, 2-nji ýatakhananyň ýanyndaky okuw binasy"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 10 мин пешком",
+        "en": "Shabolovskaya metro · 10 min walk",
+        "ar": "مترو شابولوفسكايا · 10 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ১০ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 10 min pyýada"
+      },
+      "howTo": {
+        "ru": "От м. Шаболовская иди на юг по ул. Шаболовка (~700 м) или по ул. Донская — корпус за санаторием-профилакторием по левой стороне.",
+        "en": "Walk south along Shabolovka St. (~700 m) or Donskaya St. — Building 6 is just past the sanatorium on the left.",
+        "ar": "امشِ جنوباً في شارع شابولوفكا (~700 م) أو شارع دونسكايا — المبنى 6 خلف المصحة على اليسار.",
+        "bn": "Shabolovka St. ধরে দক্ষিণে ~700 মিটার হাঁটুন — স্যানাটোরিয়ামের ঠিক পরে বাম পাশে ভবন ৬।",
+        "tk": "Şabolowka köçesi boýunça günorta tarap ~700 m ýöräň — profilaktoriýanyň yzynda çep tarapda."
+      }
     },
     {
       "id": "d1",
       "kind": "d",
-      "name": "Общежитие № 1",
-      "type": "Студенческое общежитие",
-      "has": "16 этажей, блоки 2+3 места, 2 кухни на этаж",
-      "addr": "Москва, ул. Медынская, д. 8, корп. 3",
-      "metro": "м. Пражская / м. Улица Академика Янгеля",
       "indoor": false,
-      "coords": [55.5887, 37.6486]
+      "addr": "Москва, ул. Медынская, д. 8, корп. 3",
+      "name": {
+        "ru": "Общежитие № 1 (ЖК № 1)",
+        "en": "Dormitory 1 (Complex 1)",
+        "ar": "السكن الطلابي رقم 1",
+        "bn": "হোস্টেল ১ (কমপ্লেক্স ১)",
+        "tk": "1-nji ýatakhana"
+      },
+      "has": {
+        "ru": "16 этажей, блоки 2+3 места, 2 кухни на этаж",
+        "en": "16 floors, 2-bed + 3-bed blocks, 2 kitchens per floor",
+        "ar": "16 طابقاً، أجنحة بغرفتين (2+3 أسرة)، مطبخان في كل طابق",
+        "bn": "১৬ তলা, ২+৩ শয্যার ব্লক, প্রতি তলায় ২টি রান্নাঘর",
+        "tk": "16 gat, 2+3 orunlyk bloklar, her gatda 2 aşhana"
+      },
+      "metro": {
+        "ru": "м. Улица Академика Янгеля / м. Пражская + автобус 15 мин",
+        "en": "Ulitsa Akademika Yangelya / Prazhskaya metro + 15 min bus",
+        "ar": "مترو يانغيليا / براجسكايا + حافلة 15 دقيقة",
+        "bn": "Akademika Yangelya / Prazhskaya মেট্রো + ১৫ মিনিট বাস",
+        "tk": "Akademik Ýangelýa / Pražskaýa metro + 15 min awtobus"
+      },
+      "howTo": {
+        "ru": "Доедь до м. Пражская или м. Улица Академика Янгеля (серая ветка), затем на автобусе до остановки «Улица Медынская, 8». Для такси нажми «Скопировать адрес».",
+        "en": "Take grey metro line to Prazhskaya or Ulitsa Akademika Yangelya, then take a bus to Medynskaya St., 8. Tap Copy address for taxi.",
+        "ar": "استقل الخط الرمادي إلى محطة براجسكايا أو يانغيليا، ثم بالحافلة إلى شارع ميدينسكايا 8. انسخ العنوان لسيارة الأجرة.",
+        "bn": "গ্রে লাইনে Prazhskaya বা Akademika Yangelya মেট্রোতে নেমে বাসে Medynskaya St. 8-এ যান। ট্যাক্সির জন্য ঠিকানা কপি করুন।",
+        "tk": "Çal ugurda Pražskaýa ýa-da Akademik Ýangelýa metro düşüp, awtobus bilen Medynskaýa 8 duralgasyna gidiň."
+      }
     },
     {
       "id": "d2",
       "kind": "d",
-      "name": "Общежитие № 2",
-      "type": "Студенческое общежитие",
-      "has": "8 этажей, блоки 2+3 места",
-      "addr": "Москва, ул. Донская, д. 39",
-      "metro": "м. Шаболовская (10 мин пешком)",
       "indoor": false,
-      "coords": [55.7164, 37.6079]
+      "addr": "Москва, ул. Донская, д. 39",
+      "name": {
+        "ru": "Общежитие № 2 (ЖК № 2)",
+        "en": "Dormitory 2 (Complex 2)",
+        "ar": "السكن الطلابي رقم 2",
+        "bn": "হোস্টেল ২ (কমপ্লেক্স ২)",
+        "tk": "2-nji ýatakhana"
+      },
+      "has": {
+        "ru": "8 этажей, блоки 2+3 места, пешком до учебных корпусов",
+        "en": "8 floors, 2-bed + 3-bed blocks, walking distance to campus",
+        "ar": "8 طوابق، أجنحة 2+3 أسرة، على مسافة مشي من الحرم الجامعي",
+        "bn": "৮ তলা, ২+৩ শয্যার ব্লক, ক্যাম্পাস থেকে হাঁটা দূরত্বে",
+        "tk": "8 gat, 2+3 orunlyk bloklar, okuw binalaryna pyýada"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 10 мин пешком",
+        "en": "Shabolovskaya metro · 10 min walk",
+        "ar": "مترو شابولوفسكايا · 10 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ১০ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 10 min pyýada"
+      },
+      "howTo": {
+        "ru": "Выход из м. Шаболовская → иди на юг по ул. Донская (~750 м) до дома 39 (рядом с Корпусом 6).",
+        "en": "Exit Shabolovskaya metro → walk south along Donskaya St. (~750 m) to house 39 (next to Building 6).",
+        "ar": "اخرج من مترو شابولوفسكايا → امشِ جنوباً في شارع دونسكايا (~750 م) حتى المبنى 39 (بجوار المبنى 6).",
+        "bn": "শাবোলোভস্কায়া মেট্রো থেকে Donskaya St. ধরে দক্ষিণে ~750 মিটার হাঁটুন (ভবন ৬-এর পাশে)।",
+        "tk": "Şabolowskaýa metrodan Donskaýa köçesi boýunça günorta ~750 m ýöräň (6-njy binanyň ýanynda)."
+      }
     }
   ],
   "checklists": [
     {
       "id": "first",
       "roles": ["applicant", "student"],
-      "title": "Первый день в России",
-      "source": "Памятка ИМО РГУ им. А.Н. Косыгина",
+      "source": "IMO RGU",
       "checkedAt": "2026-10-21",
-      "steps": [
-        "Храни паспорт и миграционную карту вместе — не теряй миграционную карту.",
-        "Доберись до общежития (адрес для такси в разделе «Карта»).",
-        "Оформи заселение у коменданта общежития.",
-        "Купи российскую SIM-карту по паспорту.",
-        "Приди в ИМО (главный корпус, 4 этаж, каб. 1401) для постановки на миграционный учёт."
-      ]
+      "title": {
+        "ru": "Первый день в России",
+        "en": "First day in Russia",
+        "ar": "اليوم الأول في روسيا",
+        "bn": "রাশিয়ায় প্রথম দিন",
+        "tk": "Russiýadaky ilkinji gün"
+      },
+      "steps": {
+        "ru": [
+          "Храни паспорт и миграционную карту вместе — не теряй миграционную карту.",
+          "Доберись до общежития (адрес для такси и карта в разделе «Карта»).",
+          "Оформи заселение у коменданта общежития.",
+          "Купи российскую SIM-карту по паспорту.",
+          "Приди в ИМО (главный корпус, 4 этаж, каб. 1401) для миграционного учёта."
+        ],
+        "en": [
+          "Keep your passport and migration card together — never lose the migration card.",
+          "Get to your dormitory (taxi address and map links are in the Map tab).",
+          "Check in with the dormitory commandant.",
+          "Buy a Russian SIM card with your passport.",
+          "Visit IMO (Main building, floor 4, room 1401) for migration registration."
+        ],
+        "ar": [
+          "احتفظ بجواز السفر وبطاقة الهجرة معاً ولا تفقد بطاقة الهجرة.",
+          "اذهب إلى السكن الطلابي (العنوان وروابط الخرائط في قسم الخريطة).",
+          "أتمّ إجراءات التسكين لدى مسؤول السكن.",
+          "اشترِ شريحة اتصال روسية باستخدام جواز السفر.",
+          "زر مكتب IMO (المبنى الرئيسي، الطابق 4، غرفة 1401) للتسجيل الهجري."
+        ],
+        "bn": [
+          "পাসপোর্ট ও মাইগ্রেশন কার্ড একসাথে রাখুন — মাইগ্রেশন কার্ড হারাবেন না।",
+          "হোস্টেলে পৌঁছান (ট্যাক্সি ঠিকানা ও ম্যাপ লিংক ম্যাপ ট্যাবে আছে)।",
+          "হোস্টেল সুপারের কাছে চেক-ইন সম্পন্ন করুন।",
+          "পাসপোর্ট দেখিয়ে রাশিয়ান সিম কার্ড কিনুন।",
+          "মাইগ্রেশন রেজিস্ট্রেশনের জন্য IMO-তে যান (মূল ভবন, ৪র্থ তলা, রুম 1401)।"
+        ],
+        "tk": [
+          "Pasportyňyzy we migrasiýa kartasyny bile saklaň — ony ýitirmäň.",
+          "Ýatakhana baryň (taksi salgysy we kartalar «Karta» bölüminde).",
+          "Ýatakhana komendantynda ýerleşmegi resmileşdiriň.",
+          "Pasport bilen rus SIM-kartasyny satyn alyň.",
+          "Migrasiýa hasaby üçin IMO-a (Baş bina, 4-nji gat, 1401) baryň."
+        ]
+      }
     },
     {
       "id": "reg",
       "roles": ["applicant", "student"],
-      "title": "Миграционный учёт",
-      "dueNote": "Внутренний срок подачи в ИМО: 3–5 рабочих дней после въезда (закон — до 7 рабочих дней; уточняй в ИМО)",
-      "source": "Памятка ИМО «Миграционный учёт в РФ»",
+      "source": "IMO RGU",
       "checkedAt": "2026-10-21",
-      "steps": [
-        "Сделай копии всех заполненных страниц паспорта и миграционной карты.",
-        "Возьми справку/договор о заселении в общежитие (или данные принимающей стороны).",
-        "Сдай комплект документов в ИМО (каб. 1401).",
-        "Получи отрывную часть уведомления о прибытии и проверь ФИО, номер паспорта и даты.",
-        "Сохрани фото уведомления в телефоне и носи оригинал с паспортом."
-      ]
+      "title": {
+        "ru": "Миграционный учёт",
+        "en": "Migration registration",
+        "ar": "التسجيل الهجري",
+        "bn": "মাইগ্রেশন রেজিস্ট্রেশন",
+        "tk": "Migrasiýa hasaby"
+      },
+      "dueNote": {
+        "ru": "Внутренний срок подачи в ИМО: 3–5 рабочих дней после въезда (закон — до 7 рабочих дней)",
+        "en": "Internal IMO window: 3–5 working days after entry (statutory limit: up to 7 working days)",
+        "ar": "الموعد الداخلي في IMO: من 3 إلى 5 أيام عمل بعد الدخول (القانوني حتى 7 أيام عمل)",
+        "bn": "IMO-তে জমা দেওয়ার সময়: প্রবেশের ৩–৫ কর্মদিবসের মধ্যে (আইনি সীমা ৭ কর্মদিবস)",
+        "tk": "IMO içerki möhleti: girenden soň 3–5 iş güni (kanun boýunça 7 iş gününe çenli)"
+      },
+      "steps": {
+        "ru": [
+          "Сделай копии всех заполненных страниц паспорта и миграционной карты.",
+          "Возьми справку/договор о заселении в общежитие.",
+          "Сдай комплект документов в ИМО (каб. 1401).",
+          "Получи отрывную часть уведомления и проверь ФИО, номер паспорта и даты.",
+          "Сохрани фото регистрации в телефоне и носи оригинал с паспортом."
+        ],
+        "en": [
+          "Make copies of all stamped passport pages and your migration card.",
+          "Get your dormitory check-in contract/certificate.",
+          "Submit the documents to IMO (room 1401).",
+          "Collect your registration slip and check your name, passport number, and dates.",
+          "Save a photo on your phone and carry the original with your passport."
+        ],
+        "ar": [
+          "اصنع نسخاً لجميع صفحات جواز السفر المختومة وبطاقة الهجرة.",
+          "احصل على عقد أو شهادة السكن الطلابي.",
+          "سلّم المستندات إلى مكتب IMO (غرفة 1401).",
+          "استلم إيصال التسجيل وتأكد من صحة الاسم ورقم الجواز والتواريخ.",
+          "احفظ صورة على هاتفك واحمل الأصل دائماً مع جواز السفر."
+        ],
+        "bn": [
+          "পাসপোর্টের সব ব্যবহৃত পাতা ও মাইগ্রেশন কার্ডের ফটোকপি করুন।",
+          "হোস্টেলে থাকার চুক্তি বা সনদ সংগ্রহ করুন।",
+          "IMO-তে (রুম 1401) কাগজপত্র জমা দিন।",
+          "রেজিস্ট্রেশন স্লিপ নিয়ে নাম, পাসপোর্ট নম্বর ও তারিখ যাচাই করুন।",
+          "ফোনে ছবি সংরক্ষণ করুন এবং মূল কপি পাসপোর্টের সাথে রাখুন।"
+        ],
+        "tk": [
+          "Pasportyň ähli doldurylan sahypalarynyň we migrasiýa kartasynyň nusgasyny alyň.",
+          "Ýatakhana şertnamasyny / kepilnamasyny alyň.",
+          "Resminamalary IMO-a (1401 otag) tabşyryň.",
+          "Registrasiýa hatyny alyp, adyňyzy, pasport belgiňizi we seneleri barlaň.",
+          "Suratyny telefonda saklaň, asyl nusgasyny pasport bilen göteriň."
+        ]
+      }
     },
     {
       "id": "visa",
       "roles": ["student"],
-      "title": "Продление учебной визы",
-      "dueNote": "Подать документы в ИМО минимум за 45 рабочих дней до окончания текущей визы",
-      "source": "Требование ИМО (подтверждено 06.11.2026)",
+      "source": "IMO RGU (confirmed 06.11.2026)",
       "checkedAt": "2026-11-06",
-      "steps": [
-        "Проверь дату окончания визы — подача документов за 45 рабочих дней до окончания.",
-        "Подготовь паспорт, миграционную карту, регистрацию и фото 3×4 (матовые).",
-        "Оплати госпошлину за продление многократной визы и сохрани квитанцию.",
-        "Возьми копию договора/приказа о зачислении (при необходимости — в деканате).",
-        "Передай полный пакет в визовый сектор ИМО (каб. 1401)."
-      ]
+      "title": {
+        "ru": "Продление учебной визы",
+        "en": "Student visa extension",
+        "ar": "تمديد تأشيرة الدراسة",
+        "bn": "শিক্ষার্থী ভিসা নবায়ন",
+        "tk": "Okuw wizasyny uzaltmak"
+      },
+      "dueNote": {
+        "ru": "Подать документы в ИМО минимум за 45 рабочих дней до окончания текущей визы",
+        "en": "Submit documents to IMO at least 45 working days before current visa expires",
+        "ar": "قدّم المستندات إلى IMO قبل انتهاء التأشيرة الحالية بـ 45 يوم عمل على الأقل",
+        "bn": "বর্তমান ভিসা শেষ হওয়ার কমপক্ষে ৪৫ কর্মদিবস আগে IMO-তে কাগজ জমা দিন",
+        "tk": "Häzirki wizanyň gutarmagyndan azyndan 45 iş güni öň IMO-a resminama tabşyryň"
+      },
+      "steps": {
+        "ru": [
+          "Проверь дату окончания визы — подача документов за 45 рабочих дней до окончания.",
+          "Подготовь паспорт, миграционную карту, регистрацию и матовые фото 3×4.",
+          "Оплати госпошлину за продление визы и сохрани квитанцию.",
+          "При необходимости возьми копию приказа/договора в деканате.",
+          "Передай полный пакет в визовый сектор ИМО (каб. 1401)."
+        ],
+        "en": [
+          "Check visa expiry date — submit at least 45 working days in advance.",
+          "Prepare passport, migration card, registration slip, and 3×4 matte photos.",
+          "Pay the state visa extension fee and keep the receipt.",
+          "Get a copy of your study contract/order from the dean’s office if required.",
+          "Submit the full packet to the IMO visa desk (room 1401)."
+        ],
+        "ar": [
+          "تحقق من تاريخ انتهاء التأشيرة — التقديم قبل 45 يوم عمل على الأقل.",
+          "جهّز جواز السفر وبطاقة الهجرة والتسجيل وصوراً شخصية 3×4 مطفية.",
+          "ادفع رسوم تمديد التأشيرة الحكومية واحتفظ بالإيصال.",
+          "احصل على نسخة من عقد الدراسة من العمادة عند الحاجة.",
+          "سلّم الملف الكامل إلى قسم التأشيرات في IMO (غرفة 1401)."
+        ],
+        "bn": [
+          "ভিসার মেয়াদ যাচাই করুন — অন্তত ৪৫ কর্মদিবস আগে আবেদন করুন।",
+          "পাসপোর্ট, মাইগ্রেশন কার্ড, রেজিস্ট্রেশন ও ৩×৪ ম্যাট ছবি প্রস্তুত করুন।",
+          "সরকারি ফি পরিশোধ করে রসিদ সংরক্ষণ করুন।",
+          "প্রয়োজনে ডিন অফিস থেকে ভর্তি চুক্তির কপি নিন।",
+          "IMO ভিসা ডেস্কে (রুম 1401) সম্পূর্ণ ফাইল জমা দিন।"
+        ],
+        "tk": [
+          "Wizanyň gutarýan senesini barlaň — azyndan 45 iş güni öň tabşyryň.",
+          "Pasport, migrasiýa karty, registrasiýa we 3×4 mat suratlary taýýarlaň.",
+          "Döwlet pajyny töläň we kwitansiýany saklaň.",
+          "Gerek bolsa dekanatdan şertnama/buýruk nusgasyny alyň.",
+          "Doly bukjany IMO wiza bölümine (1401 otag) tabşyryň."
+        ]
+      }
     },
     {
       "id": "clinic",
       "roles": ["applicant", "student"],
-      "title": "Медосмотр, дактилоскопия и ДМС",
-      "source": "Памятка ИМО РГУ им. А.Н. Косыгина",
+      "source": "IMO RGU",
       "checkedAt": "2026-10-21",
-      "steps": [
-        "Оформи полис ДМС на весь учебный год.",
-        "Пройди обязательное медосвидетельствование в уполномоченной клинике в течение 90 дней с въезда.",
-        "Пройди государственную дактилоскопическую регистрацию и фотографирование.",
-        "Передай копии заключений и зелёной карты в ИМО."
-      ]
+      "title": {
+        "ru": "Медосмотр, дактилоскопия и ДМС",
+        "en": "Medical exam, fingerprints & insurance",
+        "ar": "الفحص الطبي والبصمات والتأمين الصحي",
+        "bn": "মেডিকেল পরীক্ষা, ফিঙ্গারপ্রিন্ট ও বীমা",
+        "tk": "Lukmançylyk barlagy, barmak yzy we ätiýaçlandyryş"
+      },
+      "steps": {
+        "ru": [
+          "Оформи полис ДМС на весь учебный год.",
+          "Пройди обязательное медосвидетельствование в течение 90 дней с въезда.",
+          "Пройди государственную дактилоскопию и фотографирование.",
+          "Передай копии заключений и зелёной карты в ИМО."
+        ],
+        "en": [
+          "Buy voluntary medical insurance (DMS) for the academic year.",
+          "Complete mandatory medical examination within 90 days of entry.",
+          "Complete mandatory fingerprinting and photographing.",
+          "Bring copies of medical certificates and the green card to IMO."
+        ],
+        "ar": [
+          "احصل على بوليصة التأمين الصحي (DMS) للعام الدراسي.",
+          "أكمل الفحص الطبي الإلزامي خلال 90 يوماً من الدخول.",
+          "أكمل تسجيل البصمات والتصوير الإلزامي.",
+          "سلّم نسخ الشهادات والبطاقة الخضراء إلى مكتب IMO."
+        ],
+        "bn": [
+          "পুরো শিক্ষাবর্ষের জন্য মেডিকেল বীমা (DMS) করুন।",
+          "প্রবেশের ৯০ দিনের মধ্যে বাধ্যতামূলক মেডিকেল পরীক্ষা সম্পন্ন করুন।",
+          "বাধ্যতামূলক ফিঙ্গারপ্রিন্ট ও ছবি তোলা সম্পন্ন করুন।",
+          "সনদ ও গ্রিন কার্ডের কপি IMO-তে জমা দিন।"
+        ],
+        "tk": [
+          "Okuw ýyly üçin lukmançylyk ätiýaçlandyryşyny (DMS) resmileşdiriň.",
+          "Girenden 90 günüň içinde hökmany lukmançylyk barlagyndan geçiň.",
+          "Döwlet daktiloskopiýasyndan we surata düşmekden geçiň.",
+          "Kepilnamalaryň we ýaşyl kartanyň nusgalaryny IMO-a tabşyryň."
+        ]
+      }
     },
     {
       "id": "grad",
       "roles": ["graduate"],
-      "title": "Завершение обучения и выезд",
-      "source": "Памятка ИМО РГУ им. А.Н. Косыгина",
+      "source": "IMO RGU",
       "checkedAt": "2026-10-21",
-      "steps": [
-        "Уточни дату приказа об отчислении / выпуске в деканате и ИМО.",
-        "Оформи обходной лист (библиотека на 1 этаже, общежитие, деканат).",
-        "Проверь срок действия визы и регистрации после окончания учёбы — выезд до окончания срока.",
-        "Сдай ключи и пропуск в общежитии, забери документы."
-      ]
+      "title": {
+        "ru": "Завершение обучения и выезд",
+        "en": "Graduation and departure",
+        "ar": "التخرج والمغادرة",
+        "bn": "স্নাতক সমাপ্তি ও প্রস্থান",
+        "tk": "Okuwy tamamlamak we gitmek"
+      },
+      "steps": {
+        "ru": [
+          "Уточни дату приказа об отчислении / выпуске в деканате и ИМО.",
+          "Оформи обходной лист (библиотека на 1 этаже, общежитие, деканат).",
+          "Проверь срок действия визы и выезжай до окончания срока.",
+          "Сдай ключи и пропуск в общежитии, забери документы."
+        ],
+        "en": [
+          "Confirm your graduation/expulsion order date with the dean’s office and IMO.",
+          "Complete the clearance sheet (library on floor 1, dormitory, dean’s office).",
+          "Check your visa end date and depart Russia before it expires.",
+          "Return dormitory keys and pass, and collect your documents."
+        ],
+        "ar": [
+          "تأكد من تاريخ قرار التخرج في العمادة ومكتب IMO.",
+          "أكمل ورقة إخلاء الطرف (المكتبة في الطابق 1، السكن، العمادة).",
+          "تحقق من انتهاء التأشيرة وغادر روسيا قبل انتهاء المدة.",
+          "سلّم مفاتيح وبطاقة السكن واستلم مستنداتك."
+        ],
+        "bn": [
+          "ডিন অফিস ও IMO থেকে স্নাতক আদেশের তারিখ নিশ্চিত করুন।",
+          "ক্লিয়ারেন্স শিট সম্পন্ন করুন (১ম তলার লাইব্রেরি, হোস্টেল, ডিন অফিস)।",
+          "ভিসার মেয়াদ যাচাই করে মেয়াদ শেষ হওয়ার আগে দেশ ত্যাগ করুন।",
+          "হোস্টেলের চাবি ও পাস জমা দিয়ে কাগজপত্র সংগ্রহ করুন।"
+        ],
+        "tk": [
+          "Dekanatdan we IMO-dan uçurym buýrugynyň senesini anyklaň.",
+          "Aýlaw hatyny dolduryň (1-nji gat kitaphana, ýatakhana, dekanat).",
+          "Wizanyň möhletini barlaň we möhlet gutarmanka gidiň.",
+          "Ýatakhana açaryny we rugsadyny tabşyryp, resminamalaryňyzy alyň."
+        ]
+      }
     }
   ],
   "articles": [
     {
       "id": "visa",
-      "title": "Продление учебной визы (45 рабочих дней)",
-      "source": "ИМО РГУ им. А.Н. Косыгина · rguk.ru",
+      "source": "IMO RGU · rguk.ru",
       "sourceUrl": "https://rguk.ru/",
       "checkedAt": "2026-11-06",
       "checklistId": "visa",
-      "body": "Документы на продление учебной визы подаются в визовый сектор ИМО (главный корпус, 4 этаж, каб. 1401) минимум за 45 рабочих дней до окончания текущей визы. Расчёт в приложении учитывает официальные выходные и праздники РФ. При изменении статуса или выезде из РФ обязательно сообщи в ИМО заранее."
+      "title": {
+        "ru": "Продление учебной визы (45 рабочих дней)",
+        "en": "Student visa extension (45 working days)",
+        "ar": "تمديد التأشيرة الدراسية (45 يوم عمل)",
+        "bn": "ভিসা নবায়ন (৪৫ কর্মদিবস)",
+        "tk": "Okuw wizasyny uzaltmak (45 iş güni)"
+      },
+      "body": {
+        "ru": "Документы на продление учебной визы подаются в визовый сектор ИМО (главный корпус, 4 этаж, каб. 1401) минимум за 45 рабочих дней до окончания текущей визы. Расчёт в приложении учитывает официальные выходные и праздники РФ.",
+        "en": "Submit visa extension documents to the IMO visa desk (Main building, floor 4, room 1401) at least 45 working days before your current visa expires. The app calculator includes Russian public holidays.",
+        "ar": "تُقدّم مستندات تمديد التأشيرة إلى قسم التأشيرات في IMO (المبنى الرئيسي، الطابق 4، غرفة 1401) قبل 45 يوم عمل على الأقل من انتهاء التأشيرة الحالية، مع احتساب العطل الرسمية الروسية.",
+        "bn": "বর্তমান ভিসা শেষ হওয়ার কমপক্ষে ৪৫ কর্মদিবস আগে IMO ভিসা ডেস্কে (মূল ভবন, ৪র্থ তলা, রুম 1401) কাগজপত্র জমা দিতে হবে। অ্যাপটি রাশিয়ার সরকারি ছুটিসহ হিসাব করে।",
+        "tk": "Okuw wizasyny uzaltmak üçin resminamalar IMO wiza bölümine (Baş bina, 4-nji gat, 1401) wizanyň gutarmagyndan azyndan 45 iş güni öň tabşyrylýar. Hasaplama RF baýramlaryny hasaba alýar."
+      }
     },
     {
       "id": "reg",
-      "title": "Миграционный учёт после въезда",
-      "source": "Памятка ИМО · rguk.ru",
+      "source": "IMO RGU · rguk.ru",
       "sourceUrl": "https://rguk.ru/",
       "checkedAt": "2026-10-21",
       "checklistId": "reg",
-      "body": "После каждого въезда в Россию и смены места проживания (включая поездку в другой город или больницу) нужна новая постановка на миграционный учёт. Подавай документы в ИМО в первые 3–5 рабочих дней после приезда (законодательный срок — до 7 рабочих дней; для граждан отдельных стран сроки отличаются — уточняй в каб. 1401)."
+      "title": {
+        "ru": "Миграционный учёт после въезда",
+        "en": "Migration registration after entry",
+        "ar": "التسجيل الهجري بعد الدخول",
+        "bn": "প্রবেশের পর মাইগ্রেশন রেজিস্ট্রেশন",
+        "tk": "Girenden soň migrasiýa hasaby"
+      },
+      "body": {
+        "ru": "После каждого въезда в РФ и смены места проживания нужна новая постановка на миграционный учёт. Подавай документы в ИМО (каб. 1401) в первые 3–5 рабочих дней после приезда (законодательный срок — до 7 рабочих дней).",
+        "en": "A new migration registration is required after every entry to Russia or change of residence. Submit documents to IMO (room 1401) within 3–5 working days of arrival (statutory limit: up to 7 working days).",
+        "ar": "يلزم تسجيل هجري جديد بعد كل دخول إلى روسيا أو تغيير لمكان السكن. قدّم مستنداتك إلى IMO (غرفة 1401) خلال 3–5 أيام عمل من الوصول (الحد القانوني حتى 7 أيام عمل).",
+        "bn": "প্রতিবার রাশিয়ায় প্রবেশ বা ঠিকানা পরিবর্তনের পর নতুন রেজিস্ট্রেশন প্রয়োজন। পৌঁছানোর ৩–৫ কর্মদিবসের মধ্যে IMO-তে (রুম 1401) কাগজ জমা দিন।",
+        "tk": "RF-a her girişden ýa-da ýaşaýyş ýeri üýtgände täze migrasiýa hasaby gerek. Gelenden 3–5 iş gününiň içinde IMO-a (1401 otag) ýüz tutuň."
+      }
     },
     {
       "id": "card",
-      "title": "Миграционная карта и потеря документов",
-      "source": "Памятка ИМО · rguk.ru",
+      "source": "IMO RGU · rguk.ru",
       "sourceUrl": "https://rguk.ru/",
       "checkedAt": "2026-10-21",
       "checklistId": "first",
-      "body": "Миграционную карту выдают на границе при въезде. Проверь, чтобы в цели визита было указано «Учёба». При утере паспорта или миграционной карты немедленно обратись в полицию за справкой об утере и сообщи в ИМО."
+      "title": {
+        "ru": "Миграционная карта и потеря документов",
+        "en": "Migration card & lost documents",
+        "ar": "بطاقة الهجرة وفقدان المستندات",
+        "bn": "মাইগ্রেশন কার্ড ও কাগজ হারালে করণীয়",
+        "tk": "Migrasiýa karty we resminama ýitirilse"
+      },
+      "body": {
+        "ru": "Миграционную карту выдают на границе при въезде. Проверь, чтобы в цели визита было указано «Учёба». При утере паспорта или карты немедленно обратись в полицию за справкой и сообщи в ИМО.",
+        "en": "The migration card is issued at border control. Make sure the purpose of visit is marked 'Study'. If you lose your passport or card, immediately get a police report and contact IMO.",
+        "ar": "تُسلّم بطاقة الهجرة عند الحدود، وتأكد من كتابة «دراسة» كغرض للزيارة. عند فقدان الجواز أو البطاقة، توجّه فوراً للشرطة للحصول على بلاغ وأبلغ مكتب IMO.",
+        "bn": "সীমান্তে মাইগ্রেশন কার্ড দেওয়া হয়; উদ্দেশ্য হিসেবে 'Study' লেখা আছে কি না দেখুন। পাসপোর্ট বা কার্ড হারালে অবিলম্বে পুলিশ রিপোর্ট নিয়ে IMO-কে জানান।",
+        "tk": "Migrasiýa karty serhetde berilýär; maksady «Okuw» diýlip bellenendigini barlaň. Pasport ýa-da kart ýitirilse, derrew polisiýa we IMO-a habar beriň."
+      }
     },
     {
       "id": "schedule",
-      "title": "Как работает офлайн-расписание",
       "source": "rguk.ru/students/schedule/",
       "sourceUrl": "https://rguk.ru/students/schedule/",
       "checkedAt": "2026-12-17",
-      "body": "Скрипт-посредник обновляет расписание с сайта rguk.ru каждые 6 часов и публикует компактные JSON-файлы по группам. После первой загрузки расписание твоей группы сохраняется в IndexedDB и Service Worker и открывается без интернета. Если сайт вуза недоступен, сохраняется последняя рабочая версия."
+      "checklistId": "first",
+      "title": {
+        "ru": "Как работает офлайн-расписание",
+        "en": "How offline schedule works",
+        "ar": "كيف يعمل الجدول بدون إنترنت",
+        "bn": "অফলাইন রুটিন কীভাবে কাজ করে",
+        "tk": "Oflaýn sapak tertibi nähili işleýär"
+      },
+      "body": {
+        "ru": "Скрипт-посредник обновляет расписание с rguk.ru каждые 6 часов и публикует компактные JSON-файлы по группам. После первой загрузки расписание сохраняется на телефоне и открывается без интернета.",
+        "en": "A sync script fetches schedules from rguk.ru every 6 hours and publishes compact JSON files per group. After the first load, your schedule is cached on your phone and works offline.",
+        "ar": "يقوم سكريبت وسيط بتحديث الجدول من موقع rguk.ru كل 6 ساعات ونشر ملفات JSON خفيفة لكل مجموعة، وتُحفظ على هاتفك للعمل دون إنترنت.",
+        "bn": "একটি সিঙ্ক স্ক্রিপ্ট প্রতি ৬ ঘণ্টায় rguk.ru থেকে রুটিন আপডেট করে। একবার লোড হলে রুটিন আপনার ফোনে সেভ থাকে এবং ইন্টারনেট ছাড়াই চলে।",
+        "tk": "Skript her 6 sagatda rguk.ru saýtyndan sapak tertibini täzeleýär. Ilkinji ýüklemeden soň ol telefonyňyzda saklanýar we internetsiz işleýär."
+      }
     }
   ]
 }

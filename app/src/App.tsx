@@ -19,6 +19,7 @@ import {
 } from './lib/workdays';
 
 type Tab = 'home' | 'map' | 'schedule' | 'checklists' | 'guide';
+type Localized<T = string> = Record<LangCode, T>;
 
 interface ScheduleIndexEntry {
   group: string;
@@ -33,7 +34,7 @@ interface ScheduleIndex {
   groups: ScheduleIndexEntry[];
 }
 interface Lesson {
-  day: string;
+  day: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
   week: 'odd' | 'even' | 'both';
   pair: number;
   start: string;
@@ -54,56 +55,56 @@ interface GroupSchedule {
   updatedAt: string;
   lessons: Lesson[];
 }
+interface PlaceItem {
+  id: string;
+  kind: 'b' | 'd';
+  indoor: boolean;
+  addr: string;
+  name: Localized;
+  has: Localized;
+  metro: Localized;
+  howTo: Localized;
+}
 interface ContentBundle {
   imo: {
-    name: string;
-    rooms: string;
+    name: Localized;
+    rooms: Localized;
     visaRoom: string;
     phone: string;
     email: string;
-    hours: string;
+    hours: Localized;
     source: string;
     checkedAt: string;
   };
-  places: {
-    id: string;
-    kind: string;
-    name: string;
-    type: string;
-    has: string;
-    addr: string;
-    metro: string;
-    indoor: boolean;
-  }[];
+  places: PlaceItem[];
   checklists: {
     id: string;
     roles: RoleCode[];
-    title: string;
-    dueNote?: string;
     source: string;
     checkedAt: string;
-    steps: string[];
+    title: Localized;
+    dueNote?: Localized;
+    steps: Localized<string[]>;
   }[];
   articles: {
     id: string;
-    title: string;
     source: string;
     sourceUrl: string;
     checkedAt: string;
     checklistId: string;
-    body: string;
+    title: Localized;
+    body: Localized;
   }[];
 }
 
-const DAY_LABELS: Record<string, string> = {
-  mon: 'Понедельник',
-  tue: 'Вторник',
-  wed: 'Среда',
-  thu: 'Четверг',
-  fri: 'Пятница',
-  sat: 'Суббота'
-};
-const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const DAY_KEYS: ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat')[] = [
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat'
+];
 
 const SUBJ_COLORS = ['#F08C00', '#FAB005', '#40C057', '#12B886', '#7950F2', '#1D5BB8', '#ADB5BD'];
 function subjectColor(subj: string): string {
@@ -118,13 +119,31 @@ function subjectColor(subj: string): string {
   return SUBJ_COLORS[Math.abs(h)];
 }
 
-const CAMPUS_BOXES: Record<string, [number, number, number, number, string]> = {
-  b1: [24, 24, 122, 62, 'Корпус 1'],
-  b2: [182, 24, 114, 52, 'Корпус 2'],
-  b3: [182, 102, 86, 52, 'Корпус 3'],
-  d1: [24, 152, 92, 58, 'Общежитие 1'],
-  d2: [228, 174, 86, 52, 'Общежитие 2']
-};
+// Real Shabolovskaya campus footprints matching user's Yandex Maps screenshot
+const CAMPUS_POLYS: { id: string; pts: string; lx: number; ly: number; short: string; extra?: string }[] = [
+  { id: 'b1', pts: '72,22 174,46 152,114 126,106 134,80 96,70 32,146 12,134', lx: 90, ly: 66, short: '1' },
+  { id: 'b3', pts: '184,48 214,56 190,132 160,124', lx: 187, ly: 93, short: '3' },
+  { id: 'b2', pts: '58,112 168,144 160,166 50,134', lx: 109, ly: 142, short: '2' },
+  { id: 'b4', pts: '54,152 110,168 102,192 46,176', lx: 78, ly: 175, short: '4' },
+  {
+    id: 'iht',
+    pts: '120,176 176,194 170,210 114,192',
+    extra: '162,158 180,164 172,190 154,184',
+    lx: 145,
+    ly: 196,
+    short: 'ИХТ'
+  },
+  { id: 'b6', pts: '248,242 338,268 322,310 232,284', lx: 285, ly: 279, short: '6' }
+];
+
+function mapUrls(addr: string) {
+  const q = encodeURIComponent(addr);
+  return {
+    yandex: `https://yandex.ru/maps/?text=${q}`,
+    dgis: `https://2gis.ru/moscow/search/${q}`,
+    google: `https://www.google.com/maps/search/?api=1&query=${q}`
+  };
+}
 
 function NavIcon({ kind }: { kind: Tab }) {
   if (kind === 'home')
@@ -173,6 +192,7 @@ export function App() {
   const [floors, setFloors] = useState<FloorsBundle | null>(null);
   const [content, setContent] = useState<ContentBundle | null>(null);
   const [mapFilter, setMapFilter] = useState<'all' | 'b' | 'd'>('all');
+  const [activePlaceId, setActivePlaceId] = useState<string | null>(null);
   const [showIndoor, setShowIndoor] = useState(false);
   const [mapState, setMapState] = useState<{ building: string; floor: number; room: string | null }>({
     building: 'b1',
@@ -183,13 +203,15 @@ export function App() {
   const [activeArticle, setActiveArticle] = useState<string | null>(null);
   const [toast, setToast] = useState('');
 
-  const t = DICT[profile.lang] || DICT.ru;
-  const langMeta = LANGUAGES.find((l) => l.code === profile.lang) || LANGUAGES[0];
+  const lang = profile.lang;
+  const t = DICT[lang] || DICT.ru;
+  const langMeta = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
+  const loc = <T,>(obj: Localized<T>): T => obj[lang] ?? obj.en ?? obj.ru;
 
   useEffect(() => {
-    document.documentElement.lang = profile.lang;
+    document.documentElement.lang = lang;
     document.documentElement.dir = langMeta.dir;
-  }, [profile.lang, langMeta.dir]);
+  }, [lang, langMeta.dir]);
 
   useEffect(() => {
     const on = () => setOnline(true);
@@ -269,6 +291,7 @@ export function App() {
   const jumpToRoom = (roomId: string) => {
     if (roomId === 'large-gym') {
       setMapState({ building: 'b1', floor: 1, room: 'large-gym' });
+      setActivePlaceId('b1');
       setShowIndoor(true);
       setTab('map');
       return;
@@ -276,6 +299,7 @@ export function App() {
     const m = roomId.match(/^([13])([1-8])(\d\d)$/);
     if (m) {
       setMapState({ building: `b${m[1]}`, floor: Number(m[2]), room: roomId });
+      setActivePlaceId(`b${m[1]}`);
       setShowIndoor(true);
       setTab('map');
     }
@@ -290,12 +314,12 @@ export function App() {
     await idbClearAll();
     setProfile(DEFAULT_PROFILE);
     setTab('home');
-    flash('Данные удалены');
+    flash(t.deletedToast);
   };
 
   if (!ready) return null;
 
-  // Onboarding (Variant F grouped .opt cards)
+  // Onboarding
   if (!profile.onboarded) {
     return (
       <div class="app-wrap">
@@ -310,7 +334,7 @@ export function App() {
               <button
                 key={l.code}
                 type="button"
-                class={`opt ${profile.lang === l.code ? 'sel' : ''}`}
+                class={`opt ${lang === l.code ? 'sel' : ''}`}
                 onClick={() => updateProfile({ lang: l.code })}
               >
                 <span class="grow">
@@ -323,9 +347,9 @@ export function App() {
             <h3>{t.chooseRole}</h3>
             {(
               [
-                ['applicant', t.roleApplicant, 'До приезда или первые дни в РФ'],
-                ['student', t.roleStudent, 'Любой курс, расписание и виза'],
-                ['graduate', t.roleGraduate, 'Завершение учёбы и выезд']
+                ['applicant', t.roleApplicant, t.roleApplicantDesc],
+                ['student', t.roleStudent, t.roleStudentDesc],
+                ['graduate', t.roleGraduate, t.roleGraduateDesc]
               ] as [RoleCode, string, string][]
             ).map(([role, label, desc]) => (
               <button
@@ -399,8 +423,10 @@ export function App() {
     );
   }
 
+  const activePlace = activePlaceId ? content?.places.find((p) => p.id === activePlaceId) || null : null;
+
   const isSubScreen =
-    (tab === 'map' && showIndoor) ||
+    (tab === 'map' && (showIndoor || !!activePlace)) ||
     (tab === 'checklists' && !!activeChecklist) ||
     (tab === 'guide' && !!activeArticle);
 
@@ -410,28 +436,39 @@ export function App() {
       : tab === 'map'
         ? showIndoor
           ? mapState.building === 'b1'
-            ? 'Главный корпус'
-            : 'Корпус 3'
-          : t.navMap
+            ? t.building1Full
+            : t.building3
+          : activePlace
+            ? loc(activePlace.name)
+            : t.navMap
         : tab === 'schedule'
           ? t.navSched
           : tab === 'checklists'
             ? activeChecklist
-              ? content?.checklists.find((c) => c.id === activeChecklist)?.title || t.navCheck
+              ? (() => {
+                  const found = content?.checklists.find((c) => c.id === activeChecklist);
+                  return found ? loc(found.title) : t.navCheck;
+                })()
               : t.navCheck
             : activeArticle
-              ? content?.articles.find((a) => a.id === activeArticle)?.title || t.navGuide
+              ? (() => {
+                  const found = content?.articles.find((a) => a.id === activeArticle);
+                  return found ? loc(found.title) : t.navGuide;
+                })()
               : t.navGuide;
 
   const screenSub =
     tab === 'home'
-      ? `${profile.groupName} · РГУ им. А.Н. Косыгина`
+      ? `${profile.groupName} · ${t.uniShort}`
       : tab === 'schedule'
         ? `${profile.groupName}${schedule ? ` · ${t.updatedAt} ${schedule.updatedAt.slice(0, 10)}` : ''}`
         : '';
 
   const handleBack = () => {
-    if (tab === 'map' && showIndoor) setShowIndoor(false);
+    if (tab === 'map') {
+      if (showIndoor) setShowIndoor(false);
+      else if (activePlaceId) setActivePlaceId(null);
+    }
     if (tab === 'checklists' && activeChecklist) setActiveChecklist(null);
     if (tab === 'guide' && activeArticle) setActiveArticle(null);
   };
@@ -441,7 +478,7 @@ export function App() {
       <div class="phone">
         <header class={`bar ${isSubScreen ? '' : 'big'}`}>
           {isSubScreen && (
-            <button type="button" class="back" aria-label="Назад" onClick={handleBack}>
+            <button type="button" class="back" aria-label={t.back} onClick={handleBack}>
               <span>‹</span>
             </button>
           )}
@@ -449,7 +486,7 @@ export function App() {
           <select
             aria-label={t.chooseLang}
             class="lang-sel"
-            value={profile.lang}
+            value={lang}
             onChange={(e) => updateProfile({ lang: (e.target as HTMLSelectElement).value as LangCode })}
           >
             {LANGUAGES.map((l) => (
@@ -482,7 +519,7 @@ export function App() {
                     class="btn"
                     onClick={() => {
                       downloadIcs('visa', t.visaDeadlineTitle, visaSubmitDate, t.visaDeadlineWhy);
-                      flash('.ics сохранён');
+                      flash(t.icsSaved);
                     }}
                   >
                     {t.addToCal}
@@ -501,7 +538,7 @@ export function App() {
               </section>
 
               <div class="sech">
-                <span>Сроки</span>
+                <span>{t.deadlinesSec}</span>
               </div>
               <div class="list">
                 <div class="dl">
@@ -511,7 +548,9 @@ export function App() {
                       {visaDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${visaDaysLeft}`}
                     </span>
                   </div>
-                  <span class="small muted">{visaSubmitDate} · 45 рабочих дней</span>
+                  <span class="small muted">
+                    {visaSubmitDate} · {t.visaShortRule}
+                  </span>
                 </div>
                 <div class="dl">
                   <div class="row-between">
@@ -520,7 +559,9 @@ export function App() {
                       {regDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${regDaysLeft}`}
                     </span>
                   </div>
-                  <span class="small muted">{regSubmitDate} · 5 рабочих дней с въезда</span>
+                  <span class="small muted">
+                    {regSubmitDate} · {t.regShortRule}
+                  </span>
                 </div>
               </div>
 
@@ -529,7 +570,7 @@ export function App() {
                   {t.todayClasses} · {profile.groupName}
                 </span>
                 <button type="button" class="link" onClick={() => setTab('schedule')}>
-                  Вся неделя ›
+                  {t.allWeek}
                 </button>
               </div>
               <div class="wcard">
@@ -544,14 +585,18 @@ export function App() {
                       <div class="lx">
                         <span class="ln">{l.subject}</span>
                         <span class="lro">
-                          {DAY_LABELS[l.day]} · {[l.type, l.teacher].filter(Boolean).join(' · ')}
+                          {t.days[l.day]} · {[l.type, l.teacher].filter(Boolean).join(' · ')}
                         </span>
                         {l.roomId ? (
                           <button type="button" class="lro go" onClick={() => jumpToRoom(l.roomId!)}>
-                            Ауд. {l.room} → на плане
+                            {t.roomPrefix} {l.room} → {t.onPlan}
                           </button>
                         ) : (
-                          l.room && <span class="lro">Ауд. {l.room}</span>
+                          l.room && (
+                            <span class="lro">
+                              {t.roomPrefix} {l.room}
+                            </span>
+                          )
                         )}
                       </div>
                     </div>
@@ -562,7 +607,7 @@ export function App() {
               </div>
 
               <div class="sech">
-                <span>Быстрый доступ</span>
+                <span>{t.quickAccess}</span>
               </div>
               <div class="list">
                 <button
@@ -570,6 +615,7 @@ export function App() {
                   class="li"
                   onClick={() => {
                     setMapState({ building: 'b1', floor: 1, room: null });
+                    setActivePlaceId('b1');
                     setShowIndoor(true);
                     setTab('map');
                   }}
@@ -577,7 +623,7 @@ export function App() {
                   <span class="grow">
                     <b>{t.openIndoor}</b>
                     <br />
-                    <span class="small muted">Главный корпус (1–8 этажи, схема 17) и корпус 3</span>
+                    <span class="small muted">{t.indoorSub}</span>
                   </span>
                   <span class="chev">›</span>
                 </button>
@@ -585,7 +631,7 @@ export function App() {
                   <span class="grow">
                     <b>{t.imoContacts}</b>
                     <br />
-                    <span class="small muted">Каб. 1401 · +7 (495) 811-01-01 · imo@rguk.ru</span>
+                    <span class="small muted">{t.imoShort}</span>
                   </span>
                   <span class="chev">›</span>
                 </button>
@@ -593,14 +639,15 @@ export function App() {
             </>
           )}
 
-          {tab === 'map' && !showIndoor && (
+          {/* MAP: Campus overview */}
+          {tab === 'map' && !showIndoor && !activePlace && (
             <>
               <div class="chips">
                 {(
                   [
-                    ['all', 'Все'],
-                    ['b', 'Корпуса'],
-                    ['d', 'Общежития']
+                    ['all', t.filterAll],
+                    ['b', t.filterBuildings],
+                    ['d', t.filterDorms]
                   ] as ['all' | 'b' | 'd', string][]
                 ).map(([k, lbl]) => (
                   <button
@@ -614,34 +661,35 @@ export function App() {
                 ))}
               </div>
 
-              <svg class="map" viewBox="0 0 340 242" role="img" aria-label="Схема корпусов и общежитий">
-                <path class="road" d="M12 126 H328 M160 12 V230" />
-                <text class="lbl" x="18" y="121">
-                  ул. Малая Калужская
+              <svg class="map" viewBox="0 0 360 322" role="img" aria-label={t.navMap}>
+                {/* Real streets matching user's Yandex Maps screenshot */}
+                <path class="road" d="M68 10 L352 76" />
+                <path class="road" d="M68 10 L6 138" />
+                <path class="road" d="M266 56 L192 318" />
+                <path class="road" d="M12 166 L214 228" />
+                <text class="lbl" x="152" y="25" transform="rotate(13 152 25)">
+                  ул. Академика Петровского
                 </text>
-                <text class="lbl" x="168" y="232">
-                  м. Шаболовская
+                <text class="lbl" x="12" y="96" transform="rotate(-64 12 96)">
+                  М. Калужская
                 </text>
-                {Object.entries(CAMPUS_BOXES).map(([id, [x, y, w, h, label]]) => (
+                <text class="lbl" x="236" y="198" transform="rotate(-74 236 198)">
+                  ул. Шаболовка → м. Шаболовская
+                </text>
+                <text class="lbl" x="58" y="205" transform="rotate(17 58 205)">
+                  Малый Калужский пер.
+                </text>
+
+                {CAMPUS_POLYS.map((b) => (
                   <g
-                    key={id}
-                    class={`blk ${mapState.building === id ? 'hl' : ''}`}
-                    onClick={() => {
-                      if (id === 'b1' || id === 'b3') {
-                        setMapState({ building: id, floor: 1, room: null });
-                        setShowIndoor(true);
-                      } else {
-                        const pl = content?.places.find((p) => p.id === id);
-                        if (pl) {
-                          navigator.clipboard?.writeText(pl.addr);
-                          flash(`${t.copied}: ${pl.addr}`);
-                        }
-                      }
-                    }}
+                    key={b.id}
+                    class={`blk ${b.id === 'b1' || b.id === 'b3' ? 'hl' : ''}`}
+                    onClick={() => setActivePlaceId(b.id)}
                   >
-                    <rect x={x} y={y} width={w} height={h} rx="8" />
-                    <text x={x + w / 2} y={y + h / 2 + 4} text-anchor="middle">
-                      {label}
+                    <polygon points={b.pts} />
+                    {b.extra && <polygon points={b.extra} />}
+                    <text x={b.lx} y={b.ly} text-anchor="middle" dominant-baseline="central">
+                      {b.short}
                     </text>
                   </g>
                 ))}
@@ -651,25 +699,12 @@ export function App() {
                 {(content?.places || [])
                   .filter((p) => mapFilter === 'all' || p.kind === mapFilter)
                   .map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      class="li"
-                      onClick={() => {
-                        if (p.indoor) {
-                          setMapState({ building: p.id, floor: 1, room: null });
-                          setShowIndoor(true);
-                        } else {
-                          navigator.clipboard?.writeText(p.addr);
-                          flash(`${t.copied}: ${p.addr}`);
-                        }
-                      }}
-                    >
+                    <button key={p.id} type="button" class="li" onClick={() => setActivePlaceId(p.id)}>
                       <span class="grow">
-                        <b>{p.name}</b>
+                        <b>{loc(p.name)}</b>
                         <br />
                         <span class="small muted">
-                          {p.addr} · {p.metro}
+                          {loc(p.metro)} · {p.addr}
                         </span>
                       </span>
                       <span class="chev">›</span>
@@ -679,19 +714,89 @@ export function App() {
             </>
           )}
 
+          {/* MAP: Place Detail Card with "How to get there" + Yandex / 2GIS / Google Maps links */}
+          {tab === 'map' && !showIndoor && activePlace && (() => {
+            const links = mapUrls(activePlace.addr);
+            return (
+              <>
+                <div class="box">
+                  <b>{loc(activePlace.name)}</b>
+                  <span class="small muted">{loc(activePlace.has)}</span>
+                </div>
+
+                {activePlace.indoor && (
+                  <button
+                    type="button"
+                    class="btn"
+                    onClick={() => {
+                      setMapState({ building: activePlace.id, floor: 1, room: null });
+                      setShowIndoor(true);
+                    }}
+                  >
+                    {t.openIndoor}
+                  </button>
+                )}
+
+                <h3>{t.howToGetThere}</h3>
+                <div class="box">
+                  <b>{loc(activePlace.metro)}</b>
+                  <span class="small">{loc(activePlace.howTo)}</span>
+                </div>
+
+                <h3>{t.addressForTaxi}</h3>
+                <div class="box">
+                  <span class="val">{activePlace.addr}</span>
+                  <button
+                    type="button"
+                    class="btn ghost"
+                    style="margin-top:4px"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(activePlace.addr);
+                      flash(`${t.copied}: ${activePlace.addr}`);
+                    }}
+                  >
+                    {t.copyAddr}
+                  </button>
+                </div>
+
+                <h3>{t.openInMaps}</h3>
+                <div class="list">
+                  <a class="li" style="text-decoration:none;color:inherit" href={links.yandex} target="_blank" rel="noreferrer">
+                    <span class="grow">
+                      <b>{t.yandexMaps}</b>
+                    </span>
+                    <span class="chev">↗</span>
+                  </a>
+                  <a class="li" style="text-decoration:none;color:inherit" href={links.dgis} target="_blank" rel="noreferrer">
+                    <span class="grow">
+                      <b>{t.twoGis}</b>
+                    </span>
+                    <span class="chev">↗</span>
+                  </a>
+                  <a class="li" style="text-decoration:none;color:inherit" href={links.google} target="_blank" rel="noreferrer">
+                    <span class="grow">
+                      <b>{t.googleMaps}</b>
+                    </span>
+                    <span class="chev">↗</span>
+                  </a>
+                </div>
+              </>
+            );
+          })()}
+
+          {/* MAP: Indoor Floor Plans */}
           {tab === 'map' && showIndoor && floors && (
             <FloorPlan
               bundle={floors}
               building={mapState.building}
               floor={mapState.floor}
               selectedRoom={mapState.room}
-              searchPlaceholder={t.searchRoom}
-              floorLabel={t.floor}
-              closedFloorsNote={t.floorsClosed}
+              t={t}
               onSelectFloor={(b, f, room) => setMapState({ building: b, floor: f, room })}
             />
           )}
 
+          {/* SCHEDULE */}
           {tab === 'schedule' && (
             <>
               <div class="box">
@@ -746,7 +851,7 @@ export function App() {
                 return (
                   <div key={dk}>
                     <div class="sech">
-                      <span>{DAY_LABELS[dk]}</span>
+                      <span>{t.days[dk]}</span>
                       {items.length === 0 && <span class="aside">{t.noClasses}</span>}
                     </div>
                     {items.length > 0 && (
@@ -765,10 +870,14 @@ export function App() {
                               </span>
                               {l.roomId ? (
                                 <button type="button" class="lro go" onClick={() => jumpToRoom(l.roomId!)}>
-                                  Ауд. {l.room} → на плане
+                                  {t.roomPrefix} {l.room} → {t.onPlan}
                                 </button>
                               ) : (
-                                l.room && <span class="lro">Ауд. {l.room}</span>
+                                l.room && (
+                                  <span class="lro">
+                                    {t.roomPrefix} {l.room}
+                                  </span>
+                                )
                               )}
                             </div>
                           </div>
@@ -781,20 +890,23 @@ export function App() {
             </>
           )}
 
+          {/* CHECKLISTS */}
           {tab === 'checklists' && content && !activeChecklist && (
             <div class="list">
               {content.checklists
                 .slice()
                 .sort((a, b) => Number(b.roles.includes(profile.role)) - Number(a.roles.includes(profile.role)))
                 .map((cl) => {
-                  const dn = cl.steps.filter((_, i) => profile.done[`${cl.id}:${i}`]).length;
+                  const steps = loc(cl.steps);
+                  const dn = steps.filter((_, i) => profile.done[`${cl.id}:${i}`]).length;
                   return (
                     <button key={cl.id} type="button" class="li" onClick={() => setActiveChecklist(cl.id)}>
                       <span class="grow">
-                        <b>{cl.title}</b>
+                        <b>{loc(cl.title)}</b>
                         <br />
                         <span class="small muted">
-                          {dn} из {cl.steps.length} шагов{cl.dueNote ? ` · ${cl.dueNote}` : ''}
+                          {t.stepsOf.replace('{done}', String(dn)).replace('{total}', String(steps.length))}
+                          {cl.dueNote ? ` · ${loc(cl.dueNote)}` : ''}
                         </span>
                       </span>
                       <span class="chev">›</span>
@@ -807,16 +919,17 @@ export function App() {
           {tab === 'checklists' && content && activeChecklist && (() => {
             const cl = content.checklists.find((c) => c.id === activeChecklist);
             if (!cl) return null;
+            const steps = loc(cl.steps);
             return (
               <>
                 <div class="box">
-                  {cl.dueNote && <b style="color:var(--warn)">{cl.dueNote}</b>}
+                  {cl.dueNote && <b style="color:var(--warn)">{loc(cl.dueNote)}</b>}
                   <span class="small muted">
-                    Источник: {cl.source} · проверено {cl.checkedAt}
+                    {t.sourceLabel}: {cl.source} · {t.checkedLabel} {cl.checkedAt}
                   </span>
                 </div>
                 <div class="list">
-                  {cl.steps.map((step, i) => {
+                  {steps.map((step, i) => {
                     const k = `${cl.id}:${i}`;
                     return (
                       <label key={k} class={`step ${profile.done[k] ? 'done' : ''}`}>
@@ -830,28 +943,31 @@ export function App() {
             );
           })()}
 
+          {/* GUIDE & SETTINGS */}
           {tab === 'guide' && content && !activeArticle && (
             <>
               <div class="box">
-                <b>{content.imo.name}</b>
-                <span class="small">{content.imo.rooms}</span>
+                <b>{loc(content.imo.name)}</b>
+                <span class="small">{loc(content.imo.rooms)}</span>
                 <span class="small">
                   <a href={`tel:${content.imo.phone}`}>{content.imo.phone}</a> ·{' '}
                   <a href={`mailto:${content.imo.email}`}>{content.imo.email}</a>
                 </span>
                 <span class="small muted">
-                  {content.imo.hours} · проверено {content.imo.checkedAt}
+                  {loc(content.imo.hours)} · {t.checkedLabel} {content.imo.checkedAt}
                 </span>
               </div>
 
-              <h3>Справочник</h3>
+              <h3>{t.guideSec}</h3>
               <div class="list">
                 {content.articles.map((ar) => (
                   <button key={ar.id} type="button" class="li" onClick={() => setActiveArticle(ar.id)}>
                     <span class="grow">
-                      <b>{ar.title}</b>
+                      <b>{loc(ar.title)}</b>
                       <br />
-                      <span class="small muted">проверено {ar.checkedAt}</span>
+                      <span class="small muted">
+                        {t.checkedLabel} {ar.checkedAt}
+                      </span>
                     </span>
                     <span class="chev">›</span>
                   </button>
@@ -904,13 +1020,13 @@ export function App() {
                   </div>
                 )}
                 <div class="box">
-                  <p>{ar.body}</p>
+                  <p>{loc(ar.body)}</p>
                   <span class="small muted" style="margin-top:6px">
-                    Источник:{' '}
+                    {t.sourceLabel}:{' '}
                     <a href={ar.sourceUrl} target="_blank" rel="noreferrer">
                       {ar.source}
                     </a>{' '}
-                    · проверено {ar.checkedAt}
+                    · {t.checkedLabel} {ar.checkedAt}
                   </span>
                 </div>
                 <div class="row">
@@ -922,7 +1038,7 @@ export function App() {
                       setTab('checklists');
                     }}
                   >
-                    Открыть чек-лист
+                    {t.openChecklist}
                   </button>
                   <a
                     class="btn ghost"
@@ -937,7 +1053,7 @@ export function App() {
           })()}
         </main>
 
-        <nav class="nav" aria-label="Навигация">
+        <nav class="nav" aria-label={t.appTitle}>
           {(
             [
               ['home', t.navHome],
@@ -953,7 +1069,10 @@ export function App() {
               class={tab === key ? 'on' : ''}
               onClick={() => {
                 setTab(key);
-                if (key !== 'map') setShowIndoor(false);
+                if (key !== 'map') {
+                  setShowIndoor(false);
+                  setActivePlaceId(null);
+                }
                 if (key !== 'checklists') setActiveChecklist(null);
                 if (key !== 'guide') setActiveArticle(null);
               }}

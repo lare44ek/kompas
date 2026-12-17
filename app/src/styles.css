@@ -437,9 +437,9 @@ h3, .sech {
 }
 .map .road { stroke: var(--line); stroke-width: 10; fill: none; stroke-linecap: round; }
 .map .blk { cursor: pointer; }
-.map .blk rect { fill: var(--fill); stroke: var(--ink); stroke-width: 1.2; }
-.map .blk:hover rect, .map .blk.hl rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
-.map .blk text { fill: var(--ink); font-size: 11px; font-weight: 500; }
+.map .blk rect, .map .blk polygon { fill: var(--fill); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.map .blk:hover rect, .map .blk.hl rect, .map .blk:hover polygon, .map .blk.hl polygon { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.map .blk text { fill: var(--ink); font-size: 12px; font-weight: 600; pointer-events: none; }
 .map .lbl { fill: var(--muted); font-size: 10px; font-family: var(--f-mono); }
 
 /* Indoor floor plan SVG (unified kompas-mvp.html style) */
