@@ -1,0 +1,20 @@
+# Python & temp
+__pycache__/
+*.pyc
+tmp/
+
+# Node & build output
+app/node_modules/
+app/dist/
+
+# Private project archives, transcripts, drafts, and local memory (do not publish)
+archive/
+history/
+_codex-chats/
+memory/
+reference/
+design/
+tools/
+.playwright-mcp/
+AGENTS.md
+README.md

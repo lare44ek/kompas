@@ -1,0 +1,40 @@
+name: Sync RGU Schedule
+
+on:
+  schedule:
+    # Every 6 hours (НФТ-08, НФТ-10)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: 'Optional institute/course filter (e.g. ИИТиЦТ)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/schedule-sync/requirements.txt
+      - name: Fetch and convert rguk.ru schedules
+        run: |
+          python scripts/schedule-sync/sync.py \
+            --out app/public/data/schedule \
+            --filter "${{ github.event.inputs.filter || 'ИИТиЦТ' }}" \
+            --delay 0.5
+      - name: Commit updated schedule JSON if changed
+        run: |
+          git config user.name "kompas-schedule-bot"
+          git config user.email "kompas-bot@users.noreply.github.com"
+          if [ -n "$(git status --porcelain app/public/data/schedule)" ]; then
+            git add app/public/data/schedule
+            git commit -m "chore(schedule): sync rguk.ru JSON"
+            git push
+          fi
