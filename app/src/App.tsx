@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FloorPlan, type FloorsBundle } from './components/FloorPlan';
-import { DICT, LANGUAGES, PLAN_LABELS } from './i18n/strings';
+import { DICT, LANGUAGES, MORE_DICT, PLAN_LABELS } from './i18n/strings';
 import {
   DEFAULT_PROFILE,
   downloadIcs,
@@ -20,8 +20,9 @@ import {
   subtractWorkingDays
 } from './lib/workdays';
 
-type Tab = 'home' | 'map' | 'schedule' | 'checklists' | 'guide';
-type MoreSub = null | 'lang' | 'settings' | 'contacts';
+type Tab = 'home' | 'map' | 'schedule' | 'checklists' | 'more';
+type MoreSub = null | 'guide' | 'contacts' | 'deadlines' | 'lang' | 'role' | 'setup' | 'privacy' | 'future';
+type FutureKey = 'news' | 'grants' | 'contests' | 'cafes';
 type Localized<T = string> = Record<LangCode, T>;
 
 interface RouteState {
@@ -31,6 +32,7 @@ interface RouteState {
   checklistId: string | null;
   articleId: string | null;
   moreSub: MoreSub;
+  futureKey: FutureKey | null;
 }
 
 const ROOT_ROUTE: RouteState = {
@@ -39,7 +41,8 @@ const ROOT_ROUTE: RouteState = {
   indoor: false,
   checklistId: null,
   articleId: null,
-  moreSub: null
+  moreSub: null,
+  futureKey: null
 };
 
 interface ScheduleIndexEntry {
@@ -149,13 +152,36 @@ function mapUrls(addr: string) {
   };
 }
 
-function BadgeIcon({ kind }: { kind: 'map' | 'contacts' | 'lang' | 'settings' | 'guide' }) {
-  const cfg: Record<string, [string, string]> = {
+type BadgeKind =
+  | 'map'
+  | 'contacts'
+  | 'lang'
+  | 'settings'
+  | 'guide'
+  | 'deadline'
+  | 'role'
+  | 'group'
+  | 'data'
+  | 'news'
+  | 'grant'
+  | 'contest'
+  | 'cafe';
+
+function BadgeIcon({ kind }: { kind: BadgeKind }) {
+  const cfg: Record<BadgeKind, [string, string]> = {
     map: ['#1d5bb8', 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z'],
     contacts: ['#2b7a4b', 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z'],
     lang: ['#7950f2', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'],
     settings: ['#5a6370', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'],
-    guide: ['#e67700', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z']
+    guide: ['#e67700', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'],
+    deadline: ['#b45309', 'M12 6v6l4 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z'],
+    role: ['#1d5bb8', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+    group: ['#0f766e', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'],
+    data: ['#5a6370', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+    news: ['#1d5bb8', 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5'],
+    grant: ['#2b7a4b', 'M22 10v6M2 10l10-5 10 5-10 5-10-5zM6 12v5c3 3 9 3 12 0v-5'],
+    contest: ['#b45309', 'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z'],
+    cafe: ['#c2410c', 'M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z']
   };
   const [col, path] = cfg[kind];
   return (
@@ -165,6 +191,11 @@ function BadgeIcon({ kind }: { kind: 'map' | 'contacts' | 'lang' | 'settings' | 
       </svg>
     </span>
   );
+}
+
+function buildingSortOrder(id: string): number {
+  const m = id.match(/^b(\d+)$/);
+  return m ? Number(m[1]) : -1;
 }
 
 function NavIcon({ kind }: { kind: Tab }) {
@@ -223,13 +254,22 @@ export function App() {
     room: null
   });
   const [toast, setToast] = useState('');
+  const [guideQuery, setGuideQuery] = useState('');
+  const [delConfirmOpen, setDelConfirmOpen] = useState(false);
   const bodyRef = useRef<HTMLElement | null>(null);
 
   const lang = profile.lang;
   const t = DICT[lang] || DICT.ru;
+  const m = MORE_DICT[lang] || MORE_DICT.ru;
   const pl = PLAN_LABELS[lang] || PLAN_LABELS.ru;
   const langMeta = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
   const loc = <T,>(obj: Localized<T>): T => obj[lang] ?? obj.en ?? obj.ru;
+  const roleLabel =
+    profile.role === 'applicant'
+      ? t.roleApplicant
+      : profile.role === 'graduate'
+        ? t.roleGraduate
+        : t.roleStudent;
 
   // Real History API integration so phone swipe/hardware Back navigates inside the PWA
   const navigate = (next: RouteState) => {
@@ -375,8 +415,8 @@ export function App() {
   };
 
   const handleDeleteAll = async () => {
-    if (!window.confirm(t.deleteConfirm)) return;
     await idbClearAll();
+    setDelConfirmOpen(false);
     setProfile(DEFAULT_PROFILE);
     setRoute(ROOT_ROUTE);
     flash(t.deletedToast);
@@ -488,13 +528,13 @@ export function App() {
     );
   }
 
-  const { tab, placeId, indoor, checklistId, articleId, moreSub } = route;
+  const { tab, placeId, indoor, checklistId, articleId, moreSub, futureKey } = route;
   const activePlace = placeId ? content?.places.find((p) => p.id === placeId) || null : null;
 
   const isSubScreen =
     (tab === 'map' && (indoor || !!activePlace)) ||
     (tab === 'checklists' && !!checklistId) ||
-    (tab === 'guide' && (!!articleId || !!moreSub));
+    (tab === 'more' && (!!articleId || !!moreSub));
 
   const screenTitle =
     tab === 'home'
@@ -521,13 +561,23 @@ export function App() {
                   const found = content?.articles.find((a) => a.id === articleId);
                   return found ? loc(found.title) : t.guideSec;
                 })()
-              : moreSub === 'lang'
-                ? t.chooseLang
+              : moreSub === 'guide'
+                ? t.guideSec
                 : moreSub === 'contacts'
                   ? t.imoContacts
-                  : moreSub === 'settings'
-                    ? t.settings
-                    : t.navGuide;
+                  : moreSub === 'deadlines'
+                    ? t.deadlinesSec
+                    : moreSub === 'lang'
+                      ? t.chooseLang
+                      : moreSub === 'role'
+                        ? m.iAm
+                        : moreSub === 'setup'
+                          ? m.myGroupDates
+                          : moreSub === 'privacy'
+                            ? m.myDataPrivacy
+                            : moreSub === 'future' && futureKey
+                              ? m.future[futureKey][0]
+                              : m.navMore;
 
   const screenSub =
     tab === 'home'
@@ -684,7 +734,7 @@ export function App() {
                 <button
                   type="button"
                   class="li"
-                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'guide', moreSub: 'contacts' })}
+                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'contacts' })}
                 >
                   <BadgeIcon kind="contacts" />
                   <span class="grow">
@@ -726,6 +776,19 @@ export function App() {
                 <path class="road" d="M16 254 H348" />
                 <path class="road" d="M338 22 V254" />
                 <path class="road" d="M72 22 L18 254" />
+
+                {/* Courtyard lawns matching Yandex Maps */}
+                <polygon class="lawn" points="148,98 224,98 224,132 140,132" />
+                <rect class="lawn" x="249" y="193" width="27" height="22" rx="4" />
+
+                {/* Real pedestrian passages & courtyard walkways between buildings */}
+                <path class="walk" d="M242 22 V142 H338" />
+                <path class="walk" d="M298 142 V190 H168 V254" />
+                <path class="walk" d="M298 184 H316 V254" />
+                <path class="walk" d="M242 104 H156 L138 134 L112 254" />
+                <path class="walk" d="M243 190 V254" />
+                <path class="walk" d="M243 216 H279 V190" />
+                <path class="walk" d="M122 190 H168" />
 
                 <text class="lbl" x="206" y="13" text-anchor="middle">
                   {pl.stPetrov}
@@ -811,27 +874,46 @@ export function App() {
                 </g>
               </svg>
 
-              <div class="list">
-                {(content?.places || [])
-                  .filter((p) => mapFilter === 'all' || p.kind === mapFilter)
-                  .map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      class="li"
-                      onClick={() => navigate({ ...ROOT_ROUTE, tab: 'map', placeId: p.id })}
-                    >
-                      <span class="grow">
-                        <b>{loc(p.name)}</b>
-                        <br />
-                        <span class="small muted">
-                          {loc(p.metro)} · {p.addr}
-                        </span>
+              {(() => {
+                const buildings = (content?.places || [])
+                  .filter((p) => p.kind === 'b')
+                  .slice()
+                  .sort((a, b) => buildingSortOrder(b.id) - buildingSortOrder(a.id));
+                const dorms = (content?.places || []).filter((p) => p.kind === 'd');
+                const renderPlace = (p: PlaceItem) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    class="li"
+                    onClick={() => navigate({ ...ROOT_ROUTE, tab: 'map', placeId: p.id })}
+                  >
+                    <span class="grow">
+                      <b>{loc(p.name)}</b>
+                      <br />
+                      <span class="small muted">
+                        {loc(p.metro)} · {p.addr}
                       </span>
-                      <span class="chev">›</span>
-                    </button>
-                  ))}
-              </div>
+                    </span>
+                    <span class="chev">›</span>
+                  </button>
+                );
+                return (
+                  <>
+                    {(mapFilter === 'all' || mapFilter === 'b') && buildings.length > 0 && (
+                      <>
+                        <h3>{t.filterBuildings}</h3>
+                        <div class="list">{buildings.map(renderPlace)}</div>
+                      </>
+                    )}
+                    {(mapFilter === 'all' || mapFilter === 'd') && dorms.length > 0 && (
+                      <>
+                        <h3>{t.filterDorms}</h3>
+                        <div class="list">{dorms.map(renderPlace)}</div>
+                      </>
+                    )}
+                  </>
+                );
+              })()}
             </>
           )}
 
@@ -1070,29 +1152,50 @@ export function App() {
             );
           })()}
 
-          {/* GUIDE / MORE ROOT */}
-          {tab === 'guide' && content && !articleId && !moreSub && (
+          {/* MORE ROOT — 1-to-1 with kompas-mvp.html */}
+          {tab === 'more' && !moreSub && !articleId && (
             <>
-              <h3>{t.guideSec}</h3>
+              <h3>{m.helpSec}</h3>
               <div class="list">
-                {content.articles.map((ar) => (
-                  <button
-                    key={ar.id}
-                    type="button"
-                    class="li"
-                    onClick={() => navigate({ ...ROOT_ROUTE, tab: 'guide', articleId: ar.id })}
-                  >
-                    <BadgeIcon kind="guide" />
-                    <span class="grow">
-                      <b>{loc(ar.title)}</b>
-                      <br />
-                      <span class="small muted">
-                        {t.checkedLabel} {ar.checkedAt}
-                      </span>
-                    </span>
-                    <span class="chev">›</span>
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  class="li"
+                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'guide' })}
+                >
+                  <BadgeIcon kind="guide" />
+                  <span class="grow">
+                    <b>{t.guideSec}</b>
+                    <br />
+                    <span class="small muted">{m.guideSub}</span>
+                  </span>
+                  <span class="chev">›</span>
+                </button>
+                <button
+                  type="button"
+                  class="li"
+                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'contacts' })}
+                >
+                  <BadgeIcon kind="contacts" />
+                  <span class="grow">
+                    <b>{t.imoContacts}</b>
+                    <br />
+                    <span class="small muted">{m.contactsSub}</span>
+                  </span>
+                  <span class="chev">›</span>
+                </button>
+                <button
+                  type="button"
+                  class="li"
+                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'deadlines' })}
+                >
+                  <BadgeIcon kind="deadline" />
+                  <span class="grow">
+                    <b>{t.deadlinesSec}</b>
+                    <br />
+                    <span class="small muted">{m.deadlinesSub}</span>
+                  </span>
+                  <span class="chev">›</span>
+                </button>
               </div>
 
               <h3>{t.settings}</h3>
@@ -1100,50 +1203,175 @@ export function App() {
                 <button
                   type="button"
                   class="li"
-                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'guide', moreSub: 'contacts' })}
-                >
-                  <BadgeIcon kind="contacts" />
-                  <span class="grow">
-                    <b>{t.imoContacts}</b>
-                    <br />
-                    <span class="small muted">{t.imoShort}</span>
-                  </span>
-                  <span class="chev">›</span>
-                </button>
-                <button
-                  type="button"
-                  class="li"
-                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'guide', moreSub: 'lang' })}
+                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'lang' })}
                 >
                   <BadgeIcon kind="lang" />
                   <span class="grow">
                     <b>{t.chooseLang}</b>
-                    <br />
-                    <span class="small muted">{langMeta.native}</span>
+                  </span>
+                  <span class="small muted">{langMeta.native}</span>
+                  <span class="chev">›</span>
+                </button>
+                <button
+                  type="button"
+                  class="li"
+                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'role' })}
+                >
+                  <BadgeIcon kind="role" />
+                  <span class="grow">
+                    <b>{m.iAm}</b>
+                  </span>
+                  <span class="small muted">{roleLabel}</span>
+                  <span class="chev">›</span>
+                </button>
+                <button
+                  type="button"
+                  class="li"
+                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'setup' })}
+                >
+                  <BadgeIcon kind="group" />
+                  <span class="grow">
+                    <b>{m.myGroupDates}</b>
                   </span>
                   <span class="chev">›</span>
                 </button>
                 <button
                   type="button"
                   class="li"
-                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'guide', moreSub: 'settings' })}
+                  onClick={() => {
+                    setDelConfirmOpen(false);
+                    navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'privacy' });
+                  }}
                 >
-                  <BadgeIcon kind="settings" />
+                  <BadgeIcon kind="data" />
                   <span class="grow">
-                    <b>{t.settings}</b>
-                    <br />
-                    <span class="small muted">
-                      {profile.groupName} · {profile.visaDate}
-                    </span>
+                    <b>{m.myDataPrivacy}</b>
                   </span>
                   <span class="chev">›</span>
                 </button>
               </div>
+
+              <h3>{m.comingLater}</h3>
+              <div class="list">
+                {(
+                  [
+                    ['news', 'news'],
+                    ['grants', 'grant'],
+                    ['contests', 'contest'],
+                    ['cafes', 'cafe']
+                  ] as [FutureKey, BadgeKind][]
+                ).map(([fk, icon]) => (
+                  <button
+                    key={fk}
+                    type="button"
+                    class="li"
+                    onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'future', futureKey: fk })}
+                  >
+                    <BadgeIcon kind={icon} />
+                    <span class="grow">
+                      <b>{m.future[fk][0]}</b>
+                    </span>
+                    <span class="pill">{m.soon}</span>
+                  </button>
+                ))}
+              </div>
+
+              <p class="small muted">
+                {t.appTitle} v0.1{schedule ? ` · ${t.updatedAt} ${schedule.updatedAt.slice(0, 10)}` : ''}
+              </p>
             </>
           )}
 
-          {/* GUIDE: Language sub-screen */}
-          {tab === 'guide' && moreSub === 'lang' && (
+          {/* MORE: Guide list */}
+          {tab === 'more' && content && moreSub === 'guide' && !articleId && (
+            <>
+              <input
+                type="search"
+                class="input"
+                placeholder={t.searchRoom}
+                value={guideQuery}
+                onInput={(e) => setGuideQuery((e.target as HTMLInputElement).value)}
+              />
+              <div class="list">
+                {content.articles
+                  .filter((ar) => {
+                    const q = guideQuery.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      loc(ar.title).toLowerCase().includes(q) || loc(ar.body).toLowerCase().includes(q)
+                    );
+                  })
+                  .map((ar) => (
+                    <button
+                      key={ar.id}
+                      type="button"
+                      class="li"
+                      onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'guide', articleId: ar.id })}
+                    >
+                      <BadgeIcon kind="guide" />
+                      <span class="grow">
+                        <b>{loc(ar.title)}</b>
+                        <br />
+                        <span class="small muted">
+                          {t.checkedLabel} {ar.checkedAt}
+                        </span>
+                      </span>
+                      <span class="chev">›</span>
+                    </button>
+                  ))}
+              </div>
+            </>
+          )}
+
+          {/* MORE: Deadlines */}
+          {tab === 'more' && moreSub === 'deadlines' && (
+            <>
+              <div class="list">
+                <div class="dl">
+                  <div class="row-between">
+                    <b>{t.visaDeadlineTitle}</b>
+                    <span class={`left ${visaDaysLeft <= 14 ? 'warn' : 'ok'}`}>
+                      {visaDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${visaDaysLeft}`}
+                    </span>
+                  </div>
+                  <span class="small muted">
+                    {visaSubmitDate} · {t.visaDeadlineWhy}
+                  </span>
+                </div>
+                <div class="dl">
+                  <div class="row-between">
+                    <b>{t.regDeadlineTitle}</b>
+                    <span class="left mut">
+                      {regDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${regDaysLeft}`}
+                    </span>
+                  </div>
+                  <span class="small muted">
+                    {regSubmitDate} · {t.regShortRule}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn"
+                onClick={() => {
+                  downloadIcs('visa', t.visaDeadlineTitle, visaSubmitDate, t.visaDeadlineWhy);
+                  flash(t.icsSaved);
+                }}
+              >
+                {t.addToCal}
+              </button>
+              <button
+                type="button"
+                class="btn ghost"
+                onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'setup' })}
+              >
+                {m.changeDates}
+              </button>
+            </>
+          )}
+
+          {/* MORE: Language */}
+          {tab === 'more' && moreSub === 'lang' && (
             <>
               {LANGUAGES.map((l) => (
                 <button
@@ -1161,8 +1389,33 @@ export function App() {
             </>
           )}
 
-          {/* GUIDE: IMO Contacts sub-screen */}
-          {tab === 'guide' && content && moreSub === 'contacts' && (
+          {/* MORE: Role ("I am") */}
+          {tab === 'more' && moreSub === 'role' && (
+            <>
+              {(
+                [
+                  ['applicant', t.roleApplicant, t.roleApplicantDesc],
+                  ['student', t.roleStudent, t.roleStudentDesc],
+                  ['graduate', t.roleGraduate, t.roleGraduateDesc]
+                ] as [RoleCode, string, string][]
+              ).map(([role, label, desc]) => (
+                <button
+                  key={role}
+                  type="button"
+                  class={`opt ${profile.role === role ? 'sel' : ''}`}
+                  onClick={() => updateProfile({ role })}
+                >
+                  <span class="grow">
+                    <b>{label}</b>
+                    <span class="sub">{desc}</span>
+                  </span>
+                </button>
+              ))}
+            </>
+          )}
+
+          {/* MORE: Contacts */}
+          {tab === 'more' && content && moreSub === 'contacts' && (
             <>
               <div class="box">
                 <b>{loc(content.imo.name)}</b>
@@ -1209,13 +1462,18 @@ export function App() {
                   navigate({ ...ROOT_ROUTE, tab: 'map', placeId: 'b1', indoor: true });
                 }}
               >
-                {t.openIndoor}
+                {m.showOnMap}
               </button>
+              <h3>{m.otherOffices}</h3>
+              <div class="box small">
+                <b>{m.dormOfficeTitle}</b>
+                <span class="muted">{m.dormOfficeInfo}</span>
+              </div>
             </>
           )}
 
-          {/* GUIDE: Settings & Privacy sub-screen */}
-          {tab === 'guide' && moreSub === 'settings' && (
+          {/* MORE: My group and dates */}
+          {tab === 'more' && moreSub === 'setup' && (
             <div class="box">
               <label class="field">
                 <span class="small muted">{t.chooseGroup}</span>
@@ -1252,22 +1510,57 @@ export function App() {
                   />
                 </label>
               </div>
-              <label class="toggle small" style="border-top:1px solid var(--sep);padding-top:10px;margin-top:4px">
-                <span>{t.consentLabel}</span>
-                <input
-                  type="checkbox"
-                  checked={profile.statsConsent}
-                  onChange={(e) => updateProfile({ statsConsent: (e.target as HTMLInputElement).checked })}
-                />
-              </label>
-              <button type="button" class="btn danger" style="margin-top:6px" onClick={handleDeleteAll}>
-                {t.deleteData}
-              </button>
             </div>
           )}
 
-          {/* GUIDE: Article Detail */}
-          {tab === 'guide' && content && articleId && (() => {
+          {/* MORE: My data and privacy */}
+          {tab === 'more' && moreSub === 'privacy' && (
+            <>
+              <div class="box small">
+                <b>{m.whatStored}</b>
+                <span class="muted">{m.whatStoredDesc}</span>
+                <label class="toggle small" style="border-top:1px solid var(--sep);padding-top:10px;margin-top:4px">
+                  <span>{t.consentLabel}</span>
+                  <input
+                    type="checkbox"
+                    checked={profile.statsConsent}
+                    onChange={(e) => updateProfile({ statsConsent: (e.target as HTMLInputElement).checked })}
+                  />
+                </label>
+              </div>
+              {!delConfirmOpen ? (
+                <button type="button" class="btn danger" onClick={() => setDelConfirmOpen(true)}>
+                  {t.deleteData}
+                </button>
+              ) : (
+                <div class="box small">
+                  <b style="color:var(--bad)">{t.deleteConfirm}</b>
+                  <div class="row" style="margin-top:6px">
+                    <button type="button" class="btn ghost" onClick={() => setDelConfirmOpen(false)}>
+                      {t.back}
+                    </button>
+                    <button type="button" class="btn danger" onClick={handleDeleteAll}>
+                      {t.deleteData}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* MORE: Future feature preview */}
+          {tab === 'more' && moreSub === 'future' && futureKey && (
+            <>
+              <span class="small muted">{m.plannedNote}</span>
+              <div class="box">
+                <b>{m.future[futureKey][0]}</b>
+                <p>{m.future[futureKey][1]}</p>
+              </div>
+            </>
+          )}
+
+          {/* MORE: Article Detail */}
+          {tab === 'more' && content && articleId && (() => {
             const ar = content.articles.find((a) => a.id === articleId);
             if (!ar) return null;
             return (
@@ -1316,7 +1609,7 @@ export function App() {
               ['map', t.navMap],
               ['schedule', t.navSched],
               ['checklists', t.navCheck],
-              ['guide', t.navGuide]
+              ['more', m.navMore]
             ] as [Tab, string][]
           ).map(([key, label]) => (
             <button

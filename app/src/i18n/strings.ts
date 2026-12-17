@@ -653,3 +653,159 @@ export const PLAN_LABELS: Record<LangCode, Record<string, string>> = {
     bShort: 'B.'
   }
 };
+
+
+export interface MoreStrings {
+  navMore: string;
+  helpSec: string;
+  contactsSub: string;
+  guideSub: string;
+  deadlinesSub: string;
+  iAm: string;
+  myGroupDates: string;
+  myDataPrivacy: string;
+  whatStored: string;
+  whatStoredDesc: string;
+  comingLater: string;
+  soon: string;
+  plannedNote: string;
+  otherOffices: string;
+  dormOfficeTitle: string;
+  dormOfficeInfo: string;
+  showOnMap: string;
+  changeDates: string;
+  future: Record<'news' | 'grants' | 'contests' | 'cafes', [string, string]>;
+}
+
+export const MORE_DICT: Record<LangCode, MoreStrings> = {
+  ru: {
+    navMore: 'Ещё',
+    helpSec: 'Помощь',
+    guideSub: 'Виза, учёт, медосмотр',
+    contactsSub: 'ИМО, отдел студенческого городка',
+    deadlinesSub: 'Напоминания в календарь',
+    iAm: 'Кто я',
+    myGroupDates: 'Моя группа и даты',
+    myDataPrivacy: 'Мои данные и приватность',
+    whatStored: 'Что хранится на телефоне',
+    whatStoredDesc: 'Язык, роль, группа, даты и отметки чек-листов. Без аккаунта, ничего не отправляется на сервер.',
+    comingLater: 'Скоро',
+    soon: 'скоро',
+    plannedNote: 'Запланировано для следующих версий Компаса',
+    otherOffices: 'Другие отделы',
+    dormOfficeTitle: 'Отдел студенческого городка (общежития)',
+    dormOfficeInfo: '8 (495) 811-01-01, доб. 1505, 1301, 1579 · studgorod@rguk.ru',
+    showOnMap: 'Показать на карте',
+    changeDates: 'Изменить даты',
+    future: {
+      news: ['Новости вуза', 'Объявления ИМО и университета для иностранных студентов.'],
+      grants: ['Бесплатное обучение: квоты и гранты', 'Условия квот, стипендий и грантовых программ.'],
+      contests: ['Конкурсы для иностранных студентов', 'Олимпиады, творческие и проектные конкурсы вуза.'],
+      cafes: ['Места рядом: кафе', 'Столовые, кафе и полезные места рядом с корпусами и общежитиями.']
+    }
+  },
+  en: {
+    navMore: 'More',
+    helpSec: 'Help',
+    guideSub: 'Visa, registration, clinic',
+    contactsSub: 'IMO, Student town office',
+    deadlinesSub: 'Calendar reminders',
+    iAm: 'I am',
+    myGroupDates: 'My group and dates',
+    myDataPrivacy: 'My data and privacy',
+    whatStored: 'What is stored',
+    whatStoredDesc: 'Your language, role, group, dates and checklist marks. Only on this phone.',
+    comingLater: 'Coming later',
+    soon: 'soon',
+    plannedNote: 'Planned for a later version',
+    otherOffices: 'Other offices',
+    dormOfficeTitle: 'Student town office (dormitories)',
+    dormOfficeInfo: '8 (495) 811-01-01, ext. 1505, 1301, 1579 · studgorod@rguk.ru',
+    showOnMap: 'Show on map',
+    changeDates: 'Change my dates',
+    future: {
+      news: ['University news', 'Announcements from IMO and the university for international students.'],
+      grants: ['Free study: quotas and grants', 'Scholarships, quotas, and grant opportunities.'],
+      contests: ['Contests for international students', 'Competitions, olympiads, and student events.'],
+      cafes: ['Places nearby: cafés', 'Cafés and useful places near the buildings and dormitories.']
+    }
+  },
+  ar: {
+    navMore: 'المزيد',
+    helpSec: 'المساعدة',
+    guideSub: 'التأشيرة، التسجيل، الفحص الطبي',
+    contactsSub: 'مكتب IMO وإدارة السكن الطلابي',
+    deadlinesSub: 'تذكيرات التقويم',
+    iAm: 'صفتي',
+    myGroupDates: 'مجموعتي وتواريخي',
+    myDataPrivacy: 'بياناتي والخصوصية',
+    whatStored: 'ما يتم حفظه على الهاتف',
+    whatStoredDesc: 'اللغة، الصفة، المجموعة، التواريخ وعلامات القوائم. على جهازك فقط بلا حساب.',
+    comingLater: 'قريباً',
+    soon: 'قريباً',
+    plannedNote: 'مخطط لإصدار لاحق',
+    otherOffices: 'مكاتب أخرى',
+    dormOfficeTitle: 'إدارة المدينة الطلابية (السكن)',
+    dormOfficeInfo: '8 (495) 811-01-01, ext. 1505, 1301, 1579 · studgorod@rguk.ru',
+    showOnMap: 'عرض على الخريطة',
+    changeDates: 'تغيير التواريخ',
+    future: {
+      news: ['أخبار الجامعة', 'إعلانات الجامعة ومكتب IMO للطلاب الدوليين.'],
+      grants: ['الدراسة المجانية: المنح والحصص', 'معلومات عن المنح الدراسية والحصص المتاحة.'],
+      contests: ['مسابقات للطلاب الدوليين', 'المسابقات والأولمبيادات والفعاليات الطلابية.'],
+      cafes: ['أماكن قريبة: مقاهٍ', 'المقاهي والمطاعم القريبة من المباني والسكن.']
+    }
+  },
+  bn: {
+    navMore: 'আরও',
+    helpSec: 'সহায়তা',
+    guideSub: 'ভিসা, রেজিস্ট্রেশন, ক্লিনিক',
+    contactsSub: 'IMO এবং হোস্টেল অফিস',
+    deadlinesSub: 'ক্যালেন্ডার রিমাইন্ডার',
+    iAm: 'আমার পরিচয়',
+    myGroupDates: 'আমার গ্রুপ ও তারিখ',
+    myDataPrivacy: 'আমার ডেটা ও গোপনীয়তা',
+    whatStored: 'ফোনে কী সংরক্ষিত থাকে',
+    whatStoredDesc: 'ভাষা, ভূমিকা, গ্রুপ, তারিখ ও চেকলিস্টের অগ্রগতি — শুধু আপনার ফোনে।',
+    comingLater: 'শীঘ্রই আসছে',
+    soon: 'শীঘ্রই',
+    plannedNote: 'পরবর্তী সংস্করণের জন্য পরিকল্পিত',
+    otherOffices: 'অন্যান্য অফিস',
+    dormOfficeTitle: 'স্টুডেন্ট টাউন অফিস (হোস্টেল)',
+    dormOfficeInfo: '8 (495) 811-01-01, ext. 1505, 1301, 1579 · studgorod@rguk.ru',
+    showOnMap: 'ম্যাপে দেখুন',
+    changeDates: 'তারিখ পরিবর্তন',
+    future: {
+      news: ['বিশ্ববিদ্যালয়ের খবর', 'আন্তর্জাতিক শিক্ষার্থীদের জন্য IMO ও বিশ্ববিদ্যালয়ের ঘোষণা।'],
+      grants: ['বিনামূল্যে পড়াশোনা: কোটা ও গ্র্যান্ট', 'বৃত্তি, কোটা ও অনুদান সংক্রান্ত তথ্য।'],
+      contests: ['আন্তর্জাতিক শিক্ষার্থীদের প্রতিযোগিতা', 'অলিম্পিয়াড ও সৃজনশীল প্রতিযোগিতা।'],
+      cafes: ['কাছাকাছি স্থান: ক্যাফে', 'ভবন ও হোস্টেলের আশেপাশের ক্যাফে ও প্রয়োজনীয় স্থান।']
+    }
+  },
+  tk: {
+    navMore: 'Başga',
+    helpSec: 'Kömek',
+    guideSub: 'Wiza, hasap, lukman barlagy',
+    contactsSub: 'IMO, talyp şäherçesi bölümi',
+    deadlinesSub: 'Kalendar ýatlatmalary',
+    iAm: 'Men kim',
+    myGroupDates: 'Toparym we senelerim',
+    myDataPrivacy: 'Maglumatlarym we gizlinlik',
+    whatStored: 'Telefonda näme saklanýar',
+    whatStoredDesc: 'Dil, dereje, topar, seneler we sanaw bellikleri. Diňe şu telefonda.',
+    comingLater: 'Ýakynda',
+    soon: 'ýakynda',
+    plannedNote: 'Indiki wersiýalar üçin meýilleşdirilen',
+    otherOffices: 'Beýleki bölümler',
+    dormOfficeTitle: 'Talyp şäherçesi bölümi (ýatakhanlar)',
+    dormOfficeInfo: '8 (495) 811-01-01, içki 1505, 1301, 1579 · studgorod@rguk.ru',
+    showOnMap: 'Kartada görkez',
+    changeDates: 'Seneleri üýtget',
+    future: {
+      news: ['Uniwersitet täzelikleri', 'Daşary ýurtly talyplar üçin IMO bildirişleri.'],
+      grants: ['Mugt okuw: kwotalar we grantlar', 'Stipendiýalar we grant maksatnamalary.'],
+      contests: ['Daşary ýurtly talyplar üçin bäsleşikler', 'Olimpiadalar we döredijilik bäsleşikleri.'],
+      cafes: ['Golaýdaky ýerler: kafeler', 'Binalaryň we ýatakhanlaryň golaýyndaky kafeler.']
+    }
+  }
+};
