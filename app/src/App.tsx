@@ -257,6 +257,7 @@ export function App() {
   const [guideQuery, setGuideQuery] = useState('');
   const [delConfirmOpen, setDelConfirmOpen] = useState(false);
   const [previewSched, setPreviewSched] = useState(false);
+  const [selectedInst, setSelectedInst] = useState<string>('');
   const bodyRef = useRef<HTMLElement | null>(null);
 
   const lang = profile.lang;
@@ -383,6 +384,116 @@ export function App() {
   const regDaysLeft = useMemo(() => calendarDaysUntil(regSubmitDate), [regSubmitDate]);
   const visaEndDaysLeft = useMemo(() => calendarDaysUntil(profile.visaDate), [profile.visaDate]);
 
+  // Group all synced student groups by institute
+  const instituteBuckets = useMemo(() => {
+    const map = new Map<string, ScheduleIndexEntry[]>();
+    for (const g of schedIndex?.groups || []) {
+      const inst = g.institute?.trim() || 'РГУ им. А.Н. Косыгина';
+      const arr = map.get(inst);
+      if (arr) arr.push(g);
+      else map.set(inst, [g]);
+    }
+    return Array.from(map.entries())
+      .map(([name, groups]) => ({ name, groups: groups.slice().sort((a, b) => a.group.localeCompare(b.group, 'ru')) }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  }, [schedIndex]);
+
+  useEffect(() => {
+    if (!schedIndex?.groups.length) return;
+    const cur = schedIndex.groups.find((g) => g.slug === profile.groupSlug);
+    if (cur?.institute && !selectedInst) {
+      setSelectedInst(cur.institute);
+    }
+  }, [schedIndex, profile.groupSlug, selectedInst]);
+
+  const activeInst =
+    selectedInst ||
+    schedIndex?.groups.find((g) => g.slug === profile.groupSlug)?.institute ||
+    '__all__';
+
+  const visibleGroups = useMemo(() => {
+    if (!schedIndex?.groups.length) {
+      return [{ group: profile.groupName || 'ИТКР-224', slug: profile.groupSlug || 'itkr-224', institute: '', course: '', lessonCount: 0 }];
+    }
+    if (activeInst === '__all__') return schedIndex.groups;
+    const found = instituteBuckets.find((b) => b.name === activeInst);
+    return found ? found.groups : schedIndex.groups;
+  }, [schedIndex, activeInst, instituteBuckets, profile.groupName, profile.groupSlug]);
+
+  const handleInstituteChange = (inst: string) => {
+    setSelectedInst(inst);
+    if (inst === '__all__') return;
+    const bucket = instituteBuckets.find((b) => b.name === inst);
+    if (bucket && bucket.groups.length > 0 && !bucket.groups.some((g) => g.slug === profile.groupSlug)) {
+      const first = bucket.groups[0];
+      updateProfile({ groupSlug: first.slug, groupName: first.group });
+    }
+  };
+
+  const renderGroupPicker = (withRefresh = false) => (
+    <>
+      {instituteBuckets.length > 1 && (
+        <label class="field">
+          <span class="small muted">{m.chooseInstitute}</span>
+          <select
+            value={activeInst}
+            onChange={(e) => handleInstituteChange((e.target as HTMLSelectElement).value)}
+          >
+            <option value="__all__">
+              {m.allInstitutes} ({schedIndex?.groupCount || visibleGroups.length})
+            </option>
+            {instituteBuckets.map((b) => (
+              <option key={b.name} value={b.name}>
+                {b.name} ({b.groups.length})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div class={withRefresh ? 'row' : 'field'}>
+        {!withRefresh && <span class="small muted">{t.chooseGroup}</span>}
+        <select
+          class={withRefresh ? 'input grow' : undefined}
+          style={withRefresh ? 'width:auto' : undefined}
+          aria-label={t.chooseGroup}
+          value={profile.groupSlug}
+          onChange={(e) => {
+            const slug = (e.target as HTMLSelectElement).value;
+            const grp = schedIndex?.groups.find((g) => g.slug === slug);
+            if (grp?.institute) setSelectedInst(grp.institute);
+            updateProfile({ groupSlug: slug, groupName: grp?.group || slug.toUpperCase() });
+          }}
+        >
+          {activeInst === '__all__' && instituteBuckets.length > 1
+            ? instituteBuckets.map((b) => (
+                <optgroup key={b.name} label={b.name}>
+                  {b.groups.map((g) => (
+                    <option key={g.slug} value={g.slug}>
+                      {g.group}
+                    </option>
+                  ))}
+                </optgroup>
+              ))
+            : visibleGroups.map((g) => (
+                <option key={g.slug} value={g.slug}>
+                  {g.group}
+                </option>
+              ))}
+        </select>
+        {withRefresh && (
+          <button
+            type="button"
+            class="btn ghost"
+            style="flex:0 0 auto"
+            onClick={() => void loadGroupSchedule(profile.groupSlug, true)}
+          >
+            {t.refresh}
+          </button>
+        )}
+      </div>
+    </>
+  );
+
   // Auto-pick today's lessons (matching device weekday & auto week parity) or next available day
   const homeLessons = useMemo(() => {
     if (!schedule?.lessons.length) return { day: todayDayKey, items: [] as Lesson[] };
@@ -475,25 +586,7 @@ export function App() {
 
             <h3>{profile.role === 'student' ? t.chooseGroup : m.myGroupDates}</h3>
             <div class="box">
-              {profile.role === 'student' && (
-                <label class="field">
-                  <span class="small muted">{t.chooseGroup}</span>
-                  <select
-                    value={profile.groupSlug}
-                    onChange={(e) => {
-                      const slug = (e.target as HTMLSelectElement).value;
-                      const grp = schedIndex?.groups.find((g) => g.slug === slug);
-                      updateProfile({ groupSlug: slug, groupName: grp?.group || slug.toUpperCase() });
-                    }}
-                  >
-                    {(schedIndex?.groups || [{ group: 'ИТКР-224', slug: 'itkr-224' }]).map((g) => (
-                      <option key={g.slug} value={g.slug}>
-                        {g.group}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              {profile.role === 'student' && renderGroupPicker(false)}
 
               <div class="grid2">
                 <label class="field">
@@ -1179,32 +1272,7 @@ export function App() {
           {tab === 'schedule' && (profile.role === 'student' || previewSched) && (
             <>
               <div class="box">
-                <div class="row">
-                  <select
-                    class="input grow"
-                    style="width:auto"
-                    value={profile.groupSlug}
-                    onChange={(e) => {
-                      const slug = (e.target as HTMLSelectElement).value;
-                      const grp = schedIndex?.groups.find((g) => g.slug === slug);
-                      updateProfile({ groupSlug: slug, groupName: grp?.group || slug.toUpperCase() });
-                    }}
-                  >
-                    {(schedIndex?.groups || [{ group: profile.groupName, slug: profile.groupSlug }]).map((g) => (
-                      <option key={g.slug} value={g.slug}>
-                        {g.group}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    class="btn ghost"
-                    style="flex:0 0 auto"
-                    onClick={() => void loadGroupSchedule(profile.groupSlug, true)}
-                  >
-                    {t.refresh}
-                  </button>
-                </div>
+                {renderGroupPicker(true)}
                 <div class="chips" style="margin-top:4px">
                   <button
                     type="button"
@@ -1636,7 +1704,7 @@ export function App() {
                     flash(`${t.copied}: ${content.imo.phone}`);
                   }}
                 >
-                  {t.copyAddr}
+                  {m.copyBtn}
                 </button>
               </div>
               <div class="copy">
@@ -1651,7 +1719,7 @@ export function App() {
                     flash(`${t.copied}: ${content.imo.email}`);
                   }}
                 >
-                  {t.copyAddr}
+                  {m.copyBtn}
                 </button>
               </div>
               <button
@@ -1675,25 +1743,7 @@ export function App() {
           {/* MORE: My group and dates */}
           {tab === 'more' && moreSub === 'setup' && (
             <div class="box">
-              {profile.role === 'student' && (
-                <label class="field">
-                  <span class="small muted">{t.chooseGroup}</span>
-                  <select
-                    value={profile.groupSlug}
-                    onChange={(e) => {
-                      const slug = (e.target as HTMLSelectElement).value;
-                      const grp = schedIndex?.groups.find((g) => g.slug === slug);
-                      updateProfile({ groupSlug: slug, groupName: grp?.group || slug.toUpperCase() });
-                    }}
-                  >
-                    {(schedIndex?.groups || [{ group: profile.groupName, slug: profile.groupSlug }]).map((g) => (
-                      <option key={g.slug} value={g.slug}>
-                        {g.group}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              {profile.role === 'student' && renderGroupPicker(false)}
               <div class="grid2">
                 <label class="field">
                   <span class="small muted">{t.entryDate}</span>

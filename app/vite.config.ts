@@ -29,6 +29,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json}'],
+        globIgnores: ['data/schedule/groups/*.json'],
         runtimeCaching: [
           {
             urlPattern: /\/data\/schedule\/.*\.json$/,

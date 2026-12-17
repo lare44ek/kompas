@@ -27,8 +27,8 @@ jobs:
         run: |
           python scripts/schedule-sync/sync.py \
             --out app/public/data/schedule \
-            --filter "${{ github.event.inputs.filter || 'ИИТиЦТ' }}" \
-            --delay 0.5
+            --filter "${{ github.event.inputs.filter || '' }}" \
+            --delay 0.35
       - name: Commit updated schedule JSON if changed
         run: |
           git config user.name "kompas-schedule-bot"

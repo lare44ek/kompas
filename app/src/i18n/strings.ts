@@ -674,6 +674,9 @@ export interface MoreStrings {
   dormOfficeInfo: string;
   showOnMap: string;
   changeDates: string;
+  copyBtn: string;
+  chooseInstitute: string;
+  allInstitutes: string;
   future: Record<'news' | 'grants' | 'contests' | 'cafes', [string, string]>;
 }
 
@@ -697,6 +700,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     dormOfficeInfo: '8 (495) 811-01-01, доб. 1505, 1301, 1579 · studgorod@rguk.ru',
     showOnMap: 'Показать на карте',
     changeDates: 'Изменить даты',
+    copyBtn: 'Скопировать',
+    chooseInstitute: 'Институт',
+    allInstitutes: 'Все институты',
     future: {
       news: ['Новости вуза', 'Объявления ИМО и университета для иностранных студентов.'],
       grants: ['Бесплатное обучение: квоты и гранты', 'Условия квот, стипендий и грантовых программ.'],
@@ -723,6 +729,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     dormOfficeInfo: '8 (495) 811-01-01, ext. 1505, 1301, 1579 · studgorod@rguk.ru',
     showOnMap: 'Show on map',
     changeDates: 'Change my dates',
+    copyBtn: 'Copy',
+    chooseInstitute: 'Institute',
+    allInstitutes: 'All institutes',
     future: {
       news: ['University news', 'Announcements from IMO and the university for international students.'],
       grants: ['Free study: quotas and grants', 'Scholarships, quotas, and grant opportunities.'],
@@ -749,6 +758,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     dormOfficeInfo: '8 (495) 811-01-01, ext. 1505, 1301, 1579 · studgorod@rguk.ru',
     showOnMap: 'عرض على الخريطة',
     changeDates: 'تغيير التواريخ',
+    copyBtn: 'نسخ',
+    chooseInstitute: 'المعهد',
+    allInstitutes: 'جميع المعاهد',
     future: {
       news: ['أخبار الجامعة', 'إعلانات الجامعة ومكتب IMO للطلاب الدوليين.'],
       grants: ['الدراسة المجانية: المنح والحصص', 'معلومات عن المنح الدراسية والحصص المتاحة.'],
@@ -775,6 +787,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     dormOfficeInfo: '8 (495) 811-01-01, ext. 1505, 1301, 1579 · studgorod@rguk.ru',
     showOnMap: 'ম্যাপে দেখুন',
     changeDates: 'তারিখ পরিবর্তন',
+    copyBtn: 'কপি',
+    chooseInstitute: 'ইনস্টিটিউট',
+    allInstitutes: 'সব ইনস্টিটিউট',
     future: {
       news: ['বিশ্ববিদ্যালয়ের খবর', 'আন্তর্জাতিক শিক্ষার্থীদের জন্য IMO ও বিশ্ববিদ্যালয়ের ঘোষণা।'],
       grants: ['বিনামূল্যে পড়াশোনা: কোটা ও গ্র্যান্ট', 'বৃত্তি, কোটা ও অনুদান সংক্রান্ত তথ্য।'],
@@ -801,6 +816,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     dormOfficeInfo: '8 (495) 811-01-01, içki 1505, 1301, 1579 · studgorod@rguk.ru',
     showOnMap: 'Kartada görkez',
     changeDates: 'Seneleri üýtget',
+    copyBtn: 'Göçür',
+    chooseInstitute: 'Institut',
+    allInstitutes: 'Ähli institutlar',
     future: {
       news: ['Uniwersitet täzelikleri', 'Daşary ýurtly talyplar üçin IMO bildirişleri.'],
       grants: ['Mugt okuw: kwotalar we grantlar', 'Stipendiýalar we grant maksatnamalary.'],
