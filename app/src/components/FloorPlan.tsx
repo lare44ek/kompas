@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Dict } from '../i18n/strings';
+import { PLAN_LABELS, type Dict } from '../i18n/strings';
+import type { LangCode } from '../lib/storage';
 
 export type FloorCellRaw = [
   string,
@@ -48,6 +49,7 @@ interface FloorPlanProps {
   building: string;
   floor: number;
   selectedRoom: string | null;
+  lang: LangCode;
   t: Dict;
   onSelectFloor: (b: string, f: number, roomId: string | null) => void;
 }
@@ -57,9 +59,12 @@ export function FloorPlan({
   building,
   floor,
   selectedRoom,
+  lang,
   t,
   onSelectFloor
 }: FloorPlanProps) {
+  const pl = PLAN_LABELS[lang] || PLAN_LABELS.ru;
+  const trPlan = (s: string) => pl[s] || s;
   const [query, setQuery] = useState('');
   const [searchMsg, setSearchMsg] = useState('');
   const [zoom, setZoom] = useState(1);
@@ -82,6 +87,7 @@ export function FloorPlan({
       const [tCell, x, y, w, h, v, p, lp] = raw;
       const id = tCell === 'r' && v ? v : null;
       const meta = id ? bundle.rooms[id] : undefined;
+      const rawLab = id ? meta?.l || id : null;
       return {
         i,
         t: tCell,
@@ -91,13 +97,13 @@ export function FloorPlan({
         h,
         p,
         id,
-        lab: id ? meta?.l || id : null,
+        lab: rawLab ? trPlan(rawLab) : null,
         meta,
         cx: lp ? lp[0] : x + w / 2,
         cy: lp ? lp[1] : y + h / 2
       };
     });
-  }, [floorData, bundle.rooms]);
+  }, [floorData, bundle.rooms, lang]);
 
   const handleSearch = (val: string) => {
     setQuery(val);
@@ -111,8 +117,9 @@ export function FloorPlan({
           const [tCell, , , , , v] = raw;
           if (tCell !== 'r' || !v) continue;
           const meta = bundle.rooms[v] || {};
-          const lab = (meta.l || v).toLowerCase();
-          if (lab.includes(q) || (meta.i || '').toLowerCase().includes(q)) {
+          const rawLab = meta.l || v;
+          const locLab = trPlan(rawLab).toLowerCase();
+          if (rawLab.toLowerCase().includes(q) || locLab.includes(q) || (meta.i || '').toLowerCase().includes(q)) {
             onSelectFloor(bk, Number(fKey), v);
             return;
           }
@@ -371,7 +378,7 @@ export function FloorPlan({
                 transform={rot ? `rotate(${rot} ${lx} ${ly})` : undefined}
                 style={`font-size:${10 / Math.sqrt(zoom)}px`}
               >
-                {txt}
+                {trPlan(txt)}
               </text>
             );
           })}
@@ -403,8 +410,7 @@ export function FloorPlan({
         <div class="box">
           <b>{activeCell.lab}</b>
           <span class="small">
-            {activeCell.meta?.i ||
-              t.roomInfoTpl.replace('{room}', activeCell.lab || '').replace('{floor}', String(floor))}
+            {t.roomInfoTpl.replace('{room}', activeCell.lab || '').replace('{floor}', String(floor))}
           </span>
         </div>
       )}

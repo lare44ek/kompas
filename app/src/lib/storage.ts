@@ -1,4 +1,5 @@
-// Local-only IndexedDB persistence (no accounts, no tracking, НФТ-07 & F-19).
+// Local-only IndexedDB persistence (no accounts, no tracking, НФТ-07 & F-19)
+// + RFC 5545 compliant .ics export for Android (Google/Samsung) and iOS Calendar.
 
 export type LangCode = 'ru' | 'en' | 'ar' | 'bn' | 'tk';
 export type RoleCode = 'applicant' | 'student' | 'graduate';
@@ -67,7 +68,7 @@ export async function idbSet<T>(key: string, value: T): Promise<void> {
       tx.onerror = () => reject(tx.error);
     });
   } catch {
-    // Ignore private-mode IndexedDB quota errors
+    // ignore private mode errors
   }
 }
 
@@ -85,29 +86,67 @@ export async function idbClearAll(): Promise<void> {
   }
 }
 
+function escapeIcsText(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+
+function formatUtcStamp(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    d.getUTCFullYear() +
+    pad(d.getUTCMonth() + 1) +
+    pad(d.getUTCDate()) +
+    'T' +
+    pad(d.getUTCHours()) +
+    pad(d.getUTCMinutes()) +
+    pad(d.getUTCSeconds()) +
+    'Z'
+  );
+}
+
+function nextIsoDateCompact(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const next = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + 1));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${next.getUTCFullYear()}${pad(next.getUTCMonth() + 1)}${pad(next.getUTCDate())}`;
+}
+
 export function downloadIcs(id: string, title: string, isoDate: string, description: string): void {
   const ds = isoDate.replace(/-/g, '');
-  const ics = [
+  const de = nextIsoDateCompact(isoDate);
+  const stamp = formatUtcStamp(new Date());
+  const uid = `${id.replace(/[^a-z0-9-]/gi, '')}-${ds}@kompas-rgu.local`;
+  const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Kompas RGU//PWA//RU',
+    'PRODID:-//Kompas RGU//PWA 1.0//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${id}-${ds}@kompas-rgu`,
+    `UID:${uid}`,
+    `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${ds}`,
-    `SUMMARY:${title}`,
-    `DESCRIPTION:${description}`,
+    `DTEND;VALUE=DATE:${de}`,
+    `SUMMARY:${escapeIcsText(title)}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    'STATUS:CONFIRMED',
+    'TRANSP:TRANSPARENT',
     'BEGIN:VALARM',
-    'TRIGGER:-P3D',
     'ACTION:DISPLAY',
-    `DESCRIPTION:${title}`,
+    `DESCRIPTION:${escapeIcsText(title)}`,
+    'TRIGGER:-P3D',
     'END:VALARM',
     'END:VEVENT',
-    'END:VCALENDAR'
-  ].join('\r\n');
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    'END:VCALENDAR',
+    ''
+  ];
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = `kompas-${id}.ics`;
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
 }

@@ -125,21 +125,26 @@ a { color: var(--accent); }
 
 .body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 8px 14px 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+.body > *, .list > *, .wcard > *, .box > * {
+  flex-shrink: 0;
+}
 
 .nav {
-  position: sticky;
-  bottom: 0;
+  flex: none;
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   border-top: 1px solid var(--sep);
   background: var(--panel);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .nav button {
   border: none;
@@ -235,6 +240,31 @@ h3, .sech {
 .li .chev { color: var(--muted); font-size: 18px; }
 [dir="rtl"] .li .chev { transform: scaleX(-1); }
 
+.ic {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.ic svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.copy {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--panel);
+}
+.copy > span { flex: 1; min-width: 0; }
 .opt {
   display: flex;
   align-items: center;

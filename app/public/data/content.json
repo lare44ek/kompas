@@ -165,23 +165,23 @@
       }
     },
     {
-      "id": "iht",
+      "id": "b5",
       "kind": "b",
       "indoor": false,
       "addr": "Москва, Малый Калужский пер., д. 2, стр. 8",
       "name": {
-        "ru": "ИХТиПЭ (учебный корпус)",
-        "en": "IKhTiPE (Chemical Tech & Ecology)",
-        "ar": "معهد التكنولوجيا الكيميائية (IKhTiPE)",
-        "bn": "IKhTiPE ভবন",
-        "tk": "IHTiPE (okuw binasy)"
+        "ru": "Корпус № 5 (ИХТиПЭ)",
+        "en": "Building 5 (IKhTiPE)",
+        "ar": "المبنى رقم 5 (IKhTiPE)",
+        "bn": "ভবন ৫ (IKhTiPE)",
+        "tk": "5-nji bina (IHTiPE)"
       },
       "has": {
-        "ru": "Институт химических технологий и промышленной экологии (рядом с Корпусом 4)",
-        "en": "Institute of Chemical Technologies & Industrial Ecology (next to Building 4)",
-        "ar": "معهد التكنولوجيا الكيميائية والبيئة الصناعية (بجوار المبنى 4)",
-        "bn": "কেমিক্যাল টেকনোলজি ও ইকোলজি ইনস্টিটিউট (ভবন ৪-এর পাশে)",
-        "tk": "Himiýa tehnologiýalary we senagat ekologiýasy instituty (4-nji binanyň ýanynda)"
+        "ru": "Институт химических технологий и промышленной экологии (вход № 8 по плану территории)",
+        "en": "Institute of Chemical Technologies & Industrial Ecology (entrance 8 on campus plan)",
+        "ar": "معهد التكنولوجيا الكيميائية والبيئة الصناعية (المدخل 8 على مخطط الحرم)",
+        "bn": "কেমিক্যাল টেকনোলজি ও ইকোলজি ইনস্টিটিউট (ক্যাম্পাস প্ল্যানে প্রবেশদ্বার ৮)",
+        "tk": "Himiýa tehnologiýalary instituty (meýilnamada 8-nji giriş)"
       },
       "metro": {
         "ru": "м. Шаболовская · 9 мин пешком",
@@ -191,11 +191,79 @@
         "tk": "Şabolowskaýa metro · 9 min pyýada"
       },
       "howTo": {
-        "ru": "От м. Шаболовская по ул. Шаболовка поверни на Малый Калужский пер. — корпус ИХТиПЭ находится справа от Корпуса 4.",
-        "en": "Turn from Shabolovka St. into Maly Kaluzhsky Lane — IKhTiPE building is right next to Building 4.",
-        "ar": "انعطف من شارع شابولوفكا إلى زقاق مالي كالوجسكي — مبنى IKhTiPE بجوار المبنى 4 مباشرة.",
-        "bn": "Shabolovka St. থেকে Maly Kaluzhsky Lane-এ ঢুকলেই ভবন ৪-এর ঠিক পাশে।",
+        "ru": "От м. Шаболовская по ул. Шаболовка поверни на Малый Калужский пер. — Корпус № 5 находится справа от Корпуса № 4.",
+        "en": "Turn from Shabolovka St. into Maly Kaluzhsky Lane — Building 5 is to the right of Building 4.",
+        "ar": "انعطف من شارع شابولوفكا إلى زقاق مالي كالوجسكي — المبنى 5 على يمين المبنى 4.",
+        "bn": "Shabolovka St. থেকে Maly Kaluzhsky Lane-এ ঢুকলেই ভবন ৪-এর ডান পাশে ভবন ৫।",
         "tk": "Şabolowka köçesinden Malyý Kalužskiý geçelgesine öwrüliň — 4-nji binanyň sag tarapynda."
+      }
+    },
+    {
+      "id": "b8",
+      "kind": "b",
+      "indoor": false,
+      "addr": "Москва, Малый Калужский пер., д. 2, стр. 7",
+      "name": {
+        "ru": "Корпус № 8",
+        "en": "Building 8",
+        "ar": "المبنى رقم 8",
+        "bn": "ভবন ৮",
+        "tk": "8-nji bina"
+      },
+      "has": {
+        "ru": "Учебный корпус во дворе, рядом с Корпусами № 2 и № 5 (вход № 7 по плану)",
+        "en": "Courtyard study building next to Buildings 2 and 5 (entrance 7 on campus plan)",
+        "ar": "مبنى دراسي في الفناء بجوار المبنيين 2 و5 (المدخل 7 على المخطط)",
+        "bn": "ভবন ২ ও ৫-এর পাশে চত্বরের একাডেমিক ভবন (প্রবেশদ্বার ৭)",
+        "tk": "2-nji we 5-nji binalaryň ýanyndaky okuw binasy (7-nji giriş)"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 9 мин пешком",
+        "en": "Shabolovskaya metro · 9 min walk",
+        "ar": "مترو شابولوفسكايا · 9 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ৯ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 9 min pyýada"
+      },
+      "howTo": {
+        "ru": "Зайди во двор со стороны Малого Калужского переулка (вход № 2 между Корпусами 4 и 5) — Корпус № 8 сразу справа над Корпусом № 5.",
+        "en": "Enter the courtyard from Maly Kaluzhsky Lane (between Buildings 4 and 5) — Building 8 is immediately above Building 5.",
+        "ar": "ادخل الفناء من زقاق مالي كالوجسكي بين المبنيين 4 و5 — المبنى 8 فوق المبنى 5 مباشرة.",
+        "bn": "Maly Kaluzhsky Lane দিয়ে ভবন ৪ ও ৫-এর মাঝ দিয়ে চত্বরে ঢুকলেই ভবন ৫-এর ঠিক ওপরে ভবন ৮।",
+        "tk": "Malyý Kalužskiý geçelgesinden 4-nji we 5-nji binalaryň arasyndan howla giriň — 8-nji bina 5-njiniň üstünde."
+      }
+    },
+    {
+      "id": "canteen",
+      "kind": "b",
+      "indoor": false,
+      "addr": "Москва, ул. Малая Калужская, д. 1, стр. 3",
+      "name": {
+        "ru": "Столовая",
+        "en": "University Canteen",
+        "ar": "المطعم الجامعي",
+        "bn": "বিশ্ববিদ্যালয় ক্যান্টিন",
+        "tk": "Naharhana"
+      },
+      "has": {
+        "ru": "Студенческая столовая рядом с Корпусом № 1 и Корпусом № 4",
+        "en": "Student canteen between Building 1 and Building 4",
+        "ar": "مطعم الطلاب بين المبنى 1 والمبنى 4",
+        "bn": "ভবন ১ ও ভবন ৪-এর মাঝে শিক্ষার্থী ক্যান্টিন",
+        "tk": "1-nji we 4-nji binalaryň arasyndaky talyp naharhanasy"
+      },
+      "metro": {
+        "ru": "м. Шаболовская · 8 мин пешком",
+        "en": "Shabolovskaya metro · 8 min walk",
+        "ar": "مترو شابولوفسكايا · 8 دقائق مشياً",
+        "bn": "শাবোলোভস্কায়া মেট্রো · ৮ মিনিট হাঁটা",
+        "tk": "Şabolowskaýa metro · 8 min pyýada"
+      },
+      "howTo": {
+        "ru": "Вход со стороны угла Малой Калужской ул. и Малого Калужского переулка, слева от Корпуса № 4.",
+        "en": "Entrance at the corner of Malaya Kaluzhskaya St. and Maly Kaluzhsky Lane, left of Building 4.",
+        "ar": "المدخل عند تقاطع شارع مالايا كالوجسكايا وزقاق مالي كالوجسكي على يسار المبنى 4.",
+        "bn": "Malaya Kaluzhskaya St. ও Maly Kaluzhsky Lane-এর কোণে, ভবন ৪-এর বাম পাশে প্রবেশদ্বার।",
+        "tk": "Malaýa Kalužskaýa we Malyý Kalužskiý çatrygyndan, 4-nji binanyň çep tarapynda."
       }
     },
     {
