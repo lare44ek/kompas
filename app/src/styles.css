@@ -469,6 +469,27 @@ h3, .sech {
 .map .walk { stroke: #cfd6de; stroke-width: 4.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .map .lawn { fill: #dcebd9; }
 .pill { font-size: 12px; font-weight: 500; border-radius: 99px; padding: 2px 9px; background: var(--fill); color: var(--muted); white-space: nowrap; }
+.pill.ok { background: rgba(43, 122, 75, 0.14); color: var(--ok); font-weight: 600; }
+.li.cl-done { background: rgba(43, 122, 75, 0.06); }
+.li.cl-done b { color: var(--ok); }
+.cl-ic {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: transparent;
+  background: var(--panel);
+}
+.cl-ic.prog { border-color: var(--accent); color: var(--accent); font-size: 11px; }
+.cl-ic.done { border-color: var(--ok); background: var(--ok); color: #fff; }
+.cl-bar { margin-top: 6px; height: 4px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.cl-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.2s ease; }
+.cl-fill.done { background: var(--ok); }
 .map .blk { cursor: pointer; }
 .map .blk rect, .map .blk polygon { fill: var(--fill); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
 .map .blk:hover rect, .map .blk.hl rect, .map .blk:hover polygon, .map .blk.hl polygon { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }

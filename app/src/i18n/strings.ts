@@ -809,3 +809,206 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     }
   }
 };
+
+
+export interface RoleStrings {
+  doneBadge: string;
+  forYourRole: string;
+  otherChecklists: string;
+  appNextTitle: string;
+  appNextDesc: string;
+  appNextBtn: string;
+  appFirstDayBtn: string;
+  appGuideSec: string;
+  appRouteTitle: string;
+  appRouteDesc: string;
+  appOpenMap: string;
+  appSchedTitle: string;
+  appSchedDesc: string;
+  appBecomeStudent: string;
+  appPreviewSched: string;
+  gradNextTitle: string;
+  gradNextDesc: string;
+  gradNextBtn: string;
+  gradVisaBtn: string;
+  gradVisaTitle: string;
+  gradVisaRule: string;
+  gradSec: string;
+  gradClearanceTitle: string;
+  gradClearanceDesc: string;
+  gradLibraryBtn: string;
+  gradMasterTitle: string;
+  gradMasterDesc: string;
+  gradSchedTitle: string;
+  gradSchedDesc: string;
+  gradOpenContacts: string;
+  gradToStudent: string;
+}
+
+export const ROLE_DICT: Record<LangCode, RoleStrings> = {
+  ru: {
+    doneBadge: 'Выполнено',
+    forYourRole: 'Для твоей роли',
+    otherChecklists: 'Другие сценарии',
+    appNextTitle: 'Подготовка к приезду в Москву',
+    appNextDesc: 'Собери документы до вылета, проверь адреса для такси и узнай, что сделать в первые 7 дней.',
+    appNextBtn: 'Чек-лист до приезда',
+    appFirstDayBtn: 'Первый день',
+    appGuideSec: 'Абитуриенту: первые шаги',
+    appRouteTitle: 'Как добраться до кампуса и общежития',
+    appRouteDesc: 'Офлайн-карта корпусов, адреса для такси и маршруты от м. Шаболовская.',
+    appOpenMap: 'Открыть карту',
+    appSchedTitle: 'Расписание появится после зачисления',
+    appSchedDesc: 'Абитуриентам учебная группа назначается после приказа о зачислении. Когда получишь шифр группы, переключи роль на «Студент».',
+    appBecomeStudent: 'У меня уже есть группа',
+    appPreviewSched: 'Посмотреть расписание групп',
+    gradNextTitle: 'После выпуска и перед выездом',
+    gradNextDesc: 'Оформи обходной лист, забери документы и проверь срок действия визы — выехать нужно до её окончания.',
+    gradNextBtn: 'Чек-лист выпускника',
+    gradVisaBtn: 'Напомнить в календарь (.ics)',
+    gradVisaTitle: 'Окончание текущей визы',
+    gradVisaRule: 'По дате на визовой наклейке · уточни срок выезда в ИМО (каб. 1401)',
+    gradSec: 'Выпускнику: что оформить',
+    gradClearanceTitle: 'Обходной лист: библиотека на 1 этаже',
+    gradClearanceDesc: 'Сдай книги в библиотеку (Корпус 1, 1 этаж), получи подпись в общежитии и деканате.',
+    gradLibraryBtn: 'Библиотека на плане',
+    gradMasterTitle: 'Поступаешь в магистратуру или аспирантуру?',
+    gradMasterDesc: 'Свяжись с ИМО заранее, чтобы продлить учебный статус и визу без выезда из РФ.',
+    gradSchedTitle: 'Учебные пары завершены',
+    gradSchedDesc: 'Для роли «Выпускник» расписание занятий скрыто — на главном экране собраны обходной лист, виза и контакты ИМО.',
+    gradOpenContacts: 'Контакты ИМО',
+    gradToStudent: 'Продолжаю учёбу (Студент)'
+  },
+  en: {
+    doneBadge: 'Completed',
+    forYourRole: 'For your role',
+    otherChecklists: 'Other checklists',
+    appNextTitle: 'Prepare for arrival in Moscow',
+    appNextDesc: 'Collect required documents before your flight, save offline taxi addresses, and plan your first 7 days.',
+    appNextBtn: 'Pre-arrival checklist',
+    appFirstDayBtn: 'First day',
+    appGuideSec: 'For applicants: first steps',
+    appRouteTitle: 'How to reach campus and dormitories',
+    appRouteDesc: 'Offline campus map, taxi addresses, and walking routes from Shabolovskaya metro.',
+    appOpenMap: 'Open map',
+    appSchedTitle: 'Schedule appears after enrolment',
+    appSchedDesc: 'Applicants receive a study group after the enrolment order. Once you have your group code, switch your role to Student.',
+    appBecomeStudent: 'I already have a group',
+    appPreviewSched: 'Preview group schedules',
+    gradNextTitle: 'After graduation & before departure',
+    gradNextDesc: 'Complete the clearance sheet, collect your diploma, and check your visa end date before leaving Russia.',
+    gradNextBtn: 'Graduation checklist',
+    gradVisaBtn: 'Add visa end to calendar (.ics)',
+    gradVisaTitle: 'Current visa expires',
+    gradVisaRule: 'From your visa sticker · confirm departure date at IMO (room 1401)',
+    gradSec: 'For graduates: key steps',
+    gradClearanceTitle: 'Clearance sheet: Library on floor 1',
+    gradClearanceDesc: 'Return library books (Building 1, floor 1), then get signatures at the dorm and dean’s office.',
+    gradLibraryBtn: 'Show library on plan',
+    gradMasterTitle: 'Continuing to Master’s or PhD?',
+    gradMasterDesc: 'Contact IMO in advance to extend your study status and visa without leaving Russia.',
+    gradSchedTitle: 'Classes are finished',
+    gradSchedDesc: 'The class timetable is hidden for Graduates — your Home tab focuses on clearance, visa expiry, and IMO contacts.',
+    gradOpenContacts: 'IMO contacts',
+    gradToStudent: 'Continuing studies (Student)'
+  },
+  ar: {
+    doneBadge: 'مكتمل',
+    forYourRole: 'لدورك الحالي',
+    otherChecklists: 'قوائم أخرى',
+    appNextTitle: 'الاستعداد للوصول إلى موسكو',
+    appNextDesc: 'جهّز مستنداتك قبل السفر، واحفظ عناوين التاكسي دون إنترنت، وخطط لأول 7 أيام.',
+    appNextBtn: 'قائمة قبل الوصول',
+    appFirstDayBtn: 'اليوم الأول',
+    appGuideSec: 'للمتقدمين: الخطوات الأولى',
+    appRouteTitle: 'كيف تصل إلى الجامعة والسكن',
+    appRouteDesc: 'خريطة الحرم دون إنترنت، عناوين التاكسي، والطريق من مترو شابولوفسكايا.',
+    appOpenMap: 'فتح الخريطة',
+    appSchedTitle: 'يظهر الجدول بعد القبول',
+    appSchedDesc: 'يحصل المتقدمون على رمز المجموعة بعد صدور قرار القبول. عندما تحصل على مجموعتك، غيّر صفتك إلى «طالب».',
+    appBecomeStudent: 'لدي مجموعة بالفعل',
+    appPreviewSched: 'معاينة جدول المجموعات',
+    gradNextTitle: 'بعد التخرج وقبل المغادرة',
+    gradNextDesc: 'أكمل ورقة إخلاء الطرف واستلم شهادتك وتأكد من تاريخ انتهاء التأشيرة قبل السفر.',
+    gradNextBtn: 'قائمة الخريج',
+    gradVisaBtn: 'تذكير في التقويم (.ics)',
+    gradVisaTitle: 'تاريخ انتهاء التأشيرة الحالية',
+    gradVisaRule: 'من ملصق التأشيرة · تأكد من موعد المغادرة في مكتب IMO (غرفة 1401)',
+    gradSec: 'للخريجين: الإجراءات الأساسية',
+    gradClearanceTitle: 'إخلاء الطرف: المكتبة في الطابق 1',
+    gradClearanceDesc: 'أعد الكتب إلى المكتبة (المبنى 1، الطابق 1) ثم احصل على توقيع السكن والعمادة.',
+    gradLibraryBtn: 'عرض المكتبة على المخطط',
+    gradMasterTitle: 'هل ستواصل الماجستير أو الدكتوراه؟',
+    gradMasterDesc: 'تواصل مع مكتب IMO مسبقاً لتمديد وضعك الدراسي والتأشيرة دون مغادرة روسيا.',
+    gradSchedTitle: 'انتهت المحاضرات الدراسية',
+    gradSchedDesc: 'الجدول الدراسي مخفي لصفة «خريج» — تعرض الصفحة الرئيسية إخلاء الطرف والتأشيرة وتواصل IMO.',
+    gradOpenContacts: 'جهات اتصال IMO',
+    gradToStudent: 'أواصل الدراسة (طالب)'
+  },
+  bn: {
+    doneBadge: 'সম্পন্ন',
+    forYourRole: 'আপনার ভূমিকার জন্য',
+    otherChecklists: 'অন্যান্য চেকলিস্ট',
+    appNextTitle: 'মস্কোতে আসার প্রস্তুতি',
+    appNextDesc: 'ফ্লাইটের আগে কাগজপত্র গুছিয়ে নিন, অফলাইন ট্যাক্সি ঠিকানা দেখুন ও প্রথম ৭ দিনের পরিকল্পনা করুন।',
+    appNextBtn: 'আসার আগের চেকলিস্ট',
+    appFirstDayBtn: 'প্রথম দিন',
+    appGuideSec: 'আবেদনকারীদের জন্য প্রথম ধাপ',
+    appRouteTitle: 'ক্যাম্পাস ও হোস্টেলে যাওয়ার পথ',
+    appRouteDesc: 'অফলাইন ক্যাম্পাস ম্যাপ, ট্যাক্সি ঠিকানা এবং শাবোলোভস্কায়া মেট্রো থেকে রুট।',
+    appOpenMap: 'ম্যাপ খুলুন',
+    appSchedTitle: 'ভর্তির পর রুটিন দেখা যাবে',
+    appSchedDesc: 'ভর্তি আদেশের পর গ্রুপ নির্ধারিত হয়। গ্রুপ নম্বর পেলে ভূমিকা পরিবর্তন করে «শিক্ষার্থী» নির্বাচন করুন।',
+    appBecomeStudent: 'আমার গ্রুপ আছে',
+    appPreviewSched: 'গ্রুপ রুটিন দেখুন',
+    gradNextTitle: 'স্নাতকের পর ও প্রস্থানের আগে',
+    gradNextDesc: 'ক্লিয়ারেন্স শিট সম্পন্ন করুন, সনদ সংগ্রহ করুন এবং ভিসার মেয়াদ শেষ হওয়ার আগে দেশ ত্যাগ করুন।',
+    gradNextBtn: 'স্নাতক চেকলিস্ট',
+    gradVisaBtn: 'ক্যালেন্ডারে যোগ করুন (.ics)',
+    gradVisaTitle: 'বর্তমান ভিসার মেয়াদ শেষ',
+    gradVisaRule: 'ভিসা স্টিকার অনুযায়ী · IMO (রুম 1401)-এ প্রস্থানের তারিখ নিশ্চিত করুন',
+    gradSec: 'স্নাতকদের জন্য করণীয়',
+    gradClearanceTitle: 'ক্লিয়ারেন্স: ১ম তলার লাইব্রেরি',
+    gradClearanceDesc: 'ভবন ১-এর ১ম তলার লাইব্রেরিতে বই জমা দিয়ে হোস্টেল ও ডিন অফিস থেকে স্বাক্ষর নিন।',
+    gradLibraryBtn: 'প্ল্যানে লাইব্রেরি দেখুন',
+    gradMasterTitle: 'মাস্টার্স বা পিএইচডি করবেন?',
+    gradMasterDesc: 'রাশিয়া না ছেড়ে স্ট্যাটাস ও ভিসা বাড়াতে আগে থেকেই IMO-এর সাথে যোগাযোগ করুন।',
+    gradSchedTitle: 'ক্লাস শেষ হয়েছে',
+    gradSchedDesc: 'স্নাতক ভূমিকার জন্য ক্লাস রুটিন লুকানো আছে — হোম স্ক্রিনে ক্লিয়ারেন্স, ভিসা ও IMO যোগাযোগ দেখানো হয়েছে।',
+    gradOpenContacts: 'IMO যোগাযোগ',
+    gradToStudent: 'পড়াশোনা চালিয়ে যাচ্ছি (শিক্ষার্থী)'
+  },
+  tk: {
+    doneBadge: 'Ýerine ýetirildi',
+    forYourRole: 'Seniň derejäň üçin',
+    otherChecklists: 'Beýleki sanawlar',
+    appNextTitle: 'Moskwa gelmäge taýýarlyk',
+    appNextDesc: 'Uçmazdan öň resminamalary ýygna, taksi salgylaryny barla we ilkinji 7 güni meýilleşdir.',
+    appNextBtn: 'Gelmezden öňki sanaw',
+    appFirstDayBtn: 'Ilkinji gün',
+    appGuideSec: 'Abituriýent üçin ilkinji ädimler',
+    appRouteTitle: 'Binalara we ýatakhana barmak',
+    appRouteDesc: 'Oflaýn karta, taksi salgylary we Şabolowskaýa metrodan ugurlar.',
+    appOpenMap: 'Kartany aç',
+    appSchedTitle: 'Sapak tertibi kabul edilenden soň çykýar',
+    appSchedDesc: 'Abituriýentlere topar kabul ediş buýrugyndan soň berilýär. Toparyňy alanyňda derejäňi «Talyp» et.',
+    appBecomeStudent: 'Meniň toparym bar',
+    appPreviewSched: 'Topar tertibini gör',
+    gradNextTitle: 'Uçurymdan soň we gitmezden öň',
+    gradNextDesc: 'Aýlaw hatyny doldur, diplomyňy al we wizanyň gutarýan senesini barla — möhlet gutarmanka gitmeli.',
+    gradNextBtn: 'Uçurym sanawy',
+    gradVisaBtn: 'Kalendara goş (.ics)',
+    gradVisaTitle: 'Häzirki wizanyň gutarýan senesi',
+    gradVisaRule: 'Wiza boýunça · gitmeli senäni IMO-da (1401 otag) anykla',
+    gradSec: 'Uçurym üçin esasy ädimler',
+    gradClearanceTitle: 'Aýlaw haty: 1-nji gat kitaphana',
+    gradClearanceDesc: '1-nji binanyň 1-nji gatyndaky kitaphana kitaplary tabşyr, soň ýatakhana we dekanatdan gol al.',
+    gradLibraryBtn: 'Kitaphanany planda gör',
+    gradMasterTitle: 'Magistratura girýärmisiň?',
+    gradMasterDesc: 'RF-dan çykman okuw derejäňi we wizaňy uzaltmak üçin IMO bilen öňünden habarlaş.',
+    gradSchedTitle: 'Okuw sapaklary tamamlandy',
+    gradSchedDesc: '«Uçurym» derejesi üçin sapak tertibi gizlenýär — baş ekranda aýlaw haty, wiza we IMO bar.',
+    gradOpenContacts: 'IMO aragatnaşyk',
+    gradToStudent: 'Okuwy dowam edýärin (Talyp)'
+  }
+};

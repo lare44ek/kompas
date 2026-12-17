@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FloorPlan, type FloorsBundle } from './components/FloorPlan';
-import { DICT, LANGUAGES, MORE_DICT, PLAN_LABELS } from './i18n/strings';
+import { DICT, LANGUAGES, MORE_DICT, PLAN_LABELS, ROLE_DICT } from './i18n/strings';
 import {
   DEFAULT_PROFILE,
   downloadIcs,
@@ -195,7 +195,7 @@ function BadgeIcon({ kind }: { kind: BadgeKind }) {
 
 function buildingSortOrder(id: string): number {
   const m = id.match(/^b(\d+)$/);
-  return m ? Number(m[1]) : -1;
+  return m ? Number(m[1]) : 999;
 }
 
 function NavIcon({ kind }: { kind: Tab }) {
@@ -256,11 +256,13 @@ export function App() {
   const [toast, setToast] = useState('');
   const [guideQuery, setGuideQuery] = useState('');
   const [delConfirmOpen, setDelConfirmOpen] = useState(false);
+  const [previewSched, setPreviewSched] = useState(false);
   const bodyRef = useRef<HTMLElement | null>(null);
 
   const lang = profile.lang;
   const t = DICT[lang] || DICT.ru;
   const m = MORE_DICT[lang] || MORE_DICT.ru;
+  const r = ROLE_DICT[lang] || ROLE_DICT.ru;
   const pl = PLAN_LABELS[lang] || PLAN_LABELS.ru;
   const langMeta = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
   const loc = <T,>(obj: Localized<T>): T => obj[lang] ?? obj.en ?? obj.ru;
@@ -379,6 +381,7 @@ export function App() {
   const regSubmitDate = useMemo(() => addWorkingDays(profile.entryDate, 5), [profile.entryDate]);
   const visaDaysLeft = useMemo(() => calendarDaysUntil(visaSubmitDate), [visaSubmitDate]);
   const regDaysLeft = useMemo(() => calendarDaysUntil(regSubmitDate), [regSubmitDate]);
+  const visaEndDaysLeft = useMemo(() => calendarDaysUntil(profile.visaDate), [profile.visaDate]);
 
   // Auto-pick today's lessons (matching device weekday & auto week parity) or next available day
   const homeLessons = useMemo(() => {
@@ -398,8 +401,8 @@ export function App() {
   }, [schedule, todayDayKey, autoWeekParity]);
 
   const jumpToRoom = (roomId: string) => {
-    if (roomId === 'large-gym') {
-      setMapState({ building: 'b1', floor: 1, room: 'large-gym' });
+    if (roomId === 'large-gym' || roomId === 'library') {
+      setMapState({ building: 'b1', floor: 1, room: roomId });
       navigate({ ...ROOT_ROUTE, tab: 'map', placeId: 'b1', indoor: true });
       return;
     }
@@ -470,25 +473,27 @@ export function App() {
               </button>
             ))}
 
-            <h3>{t.chooseGroup}</h3>
+            <h3>{profile.role === 'student' ? t.chooseGroup : m.myGroupDates}</h3>
             <div class="box">
-              <label class="field">
-                <span class="small muted">{t.chooseGroup}</span>
-                <select
-                  value={profile.groupSlug}
-                  onChange={(e) => {
-                    const slug = (e.target as HTMLSelectElement).value;
-                    const grp = schedIndex?.groups.find((g) => g.slug === slug);
-                    updateProfile({ groupSlug: slug, groupName: grp?.group || slug.toUpperCase() });
-                  }}
-                >
-                  {(schedIndex?.groups || [{ group: 'ИТКР-224', slug: 'itkr-224' }]).map((g) => (
-                    <option key={g.slug} value={g.slug}>
-                      {g.group}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {profile.role === 'student' && (
+                <label class="field">
+                  <span class="small muted">{t.chooseGroup}</span>
+                  <select
+                    value={profile.groupSlug}
+                    onChange={(e) => {
+                      const slug = (e.target as HTMLSelectElement).value;
+                      const grp = schedIndex?.groups.find((g) => g.slug === slug);
+                      updateProfile({ groupSlug: slug, groupName: grp?.group || slug.toUpperCase() });
+                    }}
+                  >
+                    {(schedIndex?.groups || [{ group: 'ИТКР-224', slug: 'itkr-224' }]).map((g) => (
+                      <option key={g.slug} value={g.slug}>
+                        {g.group}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
 
               <div class="grid2">
                 <label class="field">
@@ -581,10 +586,12 @@ export function App() {
 
   const screenSub =
     tab === 'home'
-      ? `${profile.groupName} · ${t.uniShort}`
-      : tab === 'schedule'
+      ? `${profile.role === 'student' ? profile.groupName : roleLabel} · ${t.uniShort}`
+      : tab === 'schedule' && (profile.role === 'student' || previewSched)
         ? `${profile.groupName} · ${weekParity === 'odd' ? t.weekOdd : t.weekEven}${schedule ? ` · ${t.updatedAt} ${schedule.updatedAt.slice(0, 10)}` : ''}`
-        : '';
+        : tab === 'schedule'
+          ? roleLabel
+          : '';
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -616,102 +623,218 @@ export function App() {
         )}
 
         <main class="body" ref={bodyRef}>
-          {/* HOME */}
+          {/* HOME — tailored per role (applicant / student / graduate) */}
           {tab === 'home' && (
             <>
-              <section class="next">
-                <span class="tag">{t.nextStep}</span>
-                <b>{t.visaDeadlineTitle}</b>
-                <span class="small muted">
-                  {visaSubmitDate} · {t.visaDeadlineWhy}
-                </span>
-                <div class="row" style="margin-top:4px">
-                  <button
-                    type="button"
-                    class="btn"
-                    onClick={() => {
-                      downloadIcs('visa', t.visaDeadlineTitle, visaSubmitDate, t.visaDeadlineWhy);
-                      flash(t.icsSaved);
-                    }}
-                  >
-                    {t.addToCal}
-                  </button>
-                  <button
-                    type="button"
-                    class="btn ghost"
-                    onClick={() => navigate({ ...ROOT_ROUTE, tab: 'checklists', checklistId: 'visa' })}
-                  >
-                    {t.navCheck}
-                  </button>
-                </div>
-              </section>
-
-              <div class="sech">
-                <span>
-                  {t.todayClasses} · {t.days[homeLessons.day]} ({autoWeekParity === 'odd' ? t.weekOdd : t.weekEven})
-                </span>
-                <button type="button" class="link" onClick={() => navigate({ ...ROOT_ROUTE, tab: 'schedule' })}>
-                  {t.allWeek}
-                </button>
-              </div>
-              <div class="wcard">
-                {homeLessons.items.length > 0 ? (
-                  homeLessons.items.map((l, idx) => (
-                    <div key={idx} class="lr">
-                      <div class="lt">
-                        <span>{l.start}</span>
-                        <small>{l.end}</small>
-                      </div>
-                      <div class="lb" style={`background:${subjectColor(l.subject)}`} />
-                      <div class="lx">
-                        <span class="ln">{l.subject}</span>
-                        <span class="lro">{[l.type, l.teacher].filter(Boolean).join(' · ')}</span>
-                        {l.roomId ? (
-                          <button type="button" class="lro go" onClick={() => jumpToRoom(l.roomId!)}>
-                            {t.roomPrefix} {l.room} → {t.onPlan}
-                          </button>
-                        ) : (
-                          l.room && (
-                            <span class="lro">
-                              {t.roomPrefix} {l.room}
-                            </span>
-                          )
-                        )}
-                      </div>
+              {profile.role === 'applicant' && (
+                <>
+                  <section class="next">
+                    <span class="tag">{t.nextStep} · {roleLabel}</span>
+                    <b>{r.appNextTitle}</b>
+                    <span class="small muted">{r.appNextDesc}</span>
+                    <div class="row" style="margin-top:4px">
+                      <button
+                        type="button"
+                        class="btn"
+                        onClick={() => navigate({ ...ROOT_ROUTE, tab: 'checklists', checklistId: 'pre-arrival' })}
+                      >
+                        {r.appNextBtn}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn ghost"
+                        onClick={() => navigate({ ...ROOT_ROUTE, tab: 'checklists', checklistId: 'first' })}
+                      >
+                        {r.appFirstDayBtn}
+                      </button>
                     </div>
-                  ))
-                ) : (
-                  <div class="box small muted">{t.noClasses}</div>
-                )}
-              </div>
+                  </section>
 
-              <div class="sech">
-                <span>{t.deadlinesSec}</span>
-              </div>
-              <div class="list">
-                <div class="dl">
-                  <div class="row-between">
+                  <h3>{r.appGuideSec}</h3>
+                  <div class="box">
+                    <b>{r.appRouteTitle}</b>
+                    <span class="small muted">{r.appRouteDesc}</span>
+                    <button
+                      type="button"
+                      class="btn ghost"
+                      style="margin-top:4px"
+                      onClick={() => navigate({ ...ROOT_ROUTE, tab: 'map' })}
+                    >
+                      {r.appOpenMap}
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {profile.role === 'graduate' && (
+                <>
+                  <section class="next">
+                    <span class="tag">{t.nextStep} · {roleLabel}</span>
+                    <b>{r.gradNextTitle}</b>
+                    <span class="small muted">{r.gradNextDesc}</span>
+                    <div class="row" style="margin-top:4px">
+                      <button
+                        type="button"
+                        class="btn"
+                        onClick={() => navigate({ ...ROOT_ROUTE, tab: 'checklists', checklistId: 'grad' })}
+                      >
+                        {r.gradNextBtn}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn ghost"
+                        onClick={() => {
+                          downloadIcs('visa-end', r.gradVisaTitle, profile.visaDate, r.gradVisaRule);
+                          flash(t.icsSaved);
+                        }}
+                      >
+                        {r.gradVisaBtn}
+                      </button>
+                    </div>
+                  </section>
+
+                  <div class="sech">
+                    <span>{t.deadlinesSec}</span>
+                  </div>
+                  <div class="list">
+                    <div class="dl">
+                      <div class="row-between">
+                        <b>{r.gradVisaTitle}</b>
+                        <span class={`left ${visaEndDaysLeft <= 14 ? 'warn' : 'ok'}`}>
+                          {visaEndDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${visaEndDaysLeft}`}
+                        </span>
+                      </div>
+                      <span class="small muted">
+                        {profile.visaDate} · {r.gradVisaRule}
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3>{r.gradSec}</h3>
+                  <div class="box">
+                    <b>{r.gradClearanceTitle}</b>
+                    <span class="small muted">{r.gradClearanceDesc}</span>
+                    <button
+                      type="button"
+                      class="btn ghost"
+                      style="margin-top:4px"
+                      onClick={() => jumpToRoom('library')}
+                    >
+                      {r.gradLibraryBtn}
+                    </button>
+                  </div>
+                  <div class="box">
+                    <b>{r.gradMasterTitle}</b>
+                    <span class="small muted">{r.gradMasterDesc}</span>
+                    <button
+                      type="button"
+                      class="btn ghost"
+                      style="margin-top:4px"
+                      onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'contacts' })}
+                    >
+                      {r.gradOpenContacts}
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {profile.role === 'student' && (
+                <>
+                  <section class="next">
+                    <span class="tag">{t.nextStep}</span>
                     <b>{t.visaDeadlineTitle}</b>
-                    <span class={`left ${visaDaysLeft <= 14 ? 'warn' : 'ok'}`}>
-                      {visaDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${visaDaysLeft}`}
+                    <span class="small muted">
+                      {visaSubmitDate} · {t.visaDeadlineWhy}
                     </span>
-                  </div>
-                  <span class="small muted">
-                    {visaSubmitDate} · {t.visaShortRule}
-                  </span>
-                </div>
-                <div class="dl">
-                  <div class="row-between">
-                    <b>{t.regDeadlineTitle}</b>
-                    <span class="left mut">
-                      {regDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${regDaysLeft}`}
+                    <div class="row" style="margin-top:4px">
+                      <button
+                        type="button"
+                        class="btn"
+                        onClick={() => {
+                          downloadIcs('visa', t.visaDeadlineTitle, visaSubmitDate, t.visaDeadlineWhy);
+                          flash(t.icsSaved);
+                        }}
+                      >
+                        {t.addToCal}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn ghost"
+                        onClick={() => navigate({ ...ROOT_ROUTE, tab: 'checklists', checklistId: 'visa' })}
+                      >
+                        {t.navCheck}
+                      </button>
+                    </div>
+                  </section>
+
+                  <div class="sech">
+                    <span>
+                      {t.todayClasses} · {t.days[homeLessons.day]} ({autoWeekParity === 'odd' ? t.weekOdd : t.weekEven})
                     </span>
+                    <button type="button" class="link" onClick={() => navigate({ ...ROOT_ROUTE, tab: 'schedule' })}>
+                      {t.allWeek}
+                    </button>
                   </div>
-                  <span class="small muted">
-                    {regSubmitDate} · {t.regShortRule}
-                  </span>
-                </div>
-              </div>
+                  <div class="wcard">
+                    {homeLessons.items.length > 0 ? (
+                      homeLessons.items.map((l, idx) => (
+                        <div key={idx} class="lr">
+                          <div class="lt">
+                            <span>{l.start}</span>
+                            <small>{l.end}</small>
+                          </div>
+                          <div class="lb" style={`background:${subjectColor(l.subject)}`} />
+                          <div class="lx">
+                            <span class="ln">{l.subject}</span>
+                            <span class="lro">{[l.type, l.teacher].filter(Boolean).join(' · ')}</span>
+                            {l.roomId ? (
+                              <button type="button" class="lro go" onClick={() => jumpToRoom(l.roomId!)}>
+                                {t.roomPrefix} {l.room} → {t.onPlan}
+                              </button>
+                            ) : (
+                              l.room && (
+                                <span class="lro">
+                                  {t.roomPrefix} {l.room}
+                                </span>
+                              )
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div class="box small muted">{t.noClasses}</div>
+                    )}
+                  </div>
+
+                  <div class="sech">
+                    <span>{t.deadlinesSec}</span>
+                  </div>
+                  <div class="list">
+                    <div class="dl">
+                      <div class="row-between">
+                        <b>{t.visaDeadlineTitle}</b>
+                        <span class={`left ${visaDaysLeft <= 14 ? 'warn' : 'ok'}`}>
+                          {visaDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${visaDaysLeft}`}
+                        </span>
+                      </div>
+                      <span class="small muted">
+                        {visaSubmitDate} · {t.visaShortRule}
+                      </span>
+                    </div>
+                    <div class="dl">
+                      <div class="row-between">
+                        <b>{t.regDeadlineTitle}</b>
+                        <span class="left mut">
+                          {regDaysLeft < 0 ? t.datePassed : `${t.daysLeft} ${regDaysLeft}`}
+                        </span>
+                      </div>
+                      <span class="small muted">
+                        {regSubmitDate} · {t.regShortRule}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <h3>{t.quickAccess}</h3>
               <div class="list">
@@ -878,7 +1001,7 @@ export function App() {
                 const buildings = (content?.places || [])
                   .filter((p) => p.kind === 'b')
                   .slice()
-                  .sort((a, b) => buildingSortOrder(b.id) - buildingSortOrder(a.id));
+                  .sort((a, b) => buildingSortOrder(a.id) - buildingSortOrder(b.id));
                 const dorms = (content?.places || []).filter((p) => p.kind === 'd');
                 const renderPlace = (p: PlaceItem) => (
                   <button
@@ -999,8 +1122,61 @@ export function App() {
             />
           )}
 
-          {/* SCHEDULE */}
-          {tab === 'schedule' && (
+          {/* SCHEDULE — role-aware */}
+          {tab === 'schedule' && profile.role === 'applicant' && !previewSched && (
+            <div class="box">
+              <b>{r.appSchedTitle}</b>
+              <span class="small muted">{r.appSchedDesc}</span>
+              <button
+                type="button"
+                class="btn"
+                style="margin-top:6px"
+                onClick={() => {
+                  updateProfile({ role: 'student' });
+                  navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'setup' });
+                }}
+              >
+                {r.appBecomeStudent}
+              </button>
+              <button type="button" class="btn ghost" onClick={() => setPreviewSched(true)}>
+                {r.appPreviewSched}
+              </button>
+            </div>
+          )}
+
+          {tab === 'schedule' && profile.role === 'graduate' && !previewSched && (
+            <div class="box">
+              <b>{r.gradSchedTitle}</b>
+              <span class="small muted">{r.gradSchedDesc}</span>
+              <button
+                type="button"
+                class="btn"
+                style="margin-top:6px"
+                onClick={() => navigate({ ...ROOT_ROUTE, tab: 'checklists', checklistId: 'grad' })}
+              >
+                {r.gradNextBtn}
+              </button>
+              <button
+                type="button"
+                class="btn ghost"
+                onClick={() => navigate({ ...ROOT_ROUTE, tab: 'more', moreSub: 'contacts' })}
+              >
+                {r.gradOpenContacts}
+              </button>
+              <button
+                type="button"
+                class="btn ghost"
+                onClick={() => {
+                  updateProfile({ role: 'student' });
+                  setPreviewSched(false);
+                }}
+              >
+                {r.gradToStudent}
+              </button>
+            </div>
+          )}
+
+          {tab === 'schedule' && (profile.role === 'student' || previewSched) && (
             <>
               <div class="box">
                 <div class="row">
@@ -1094,36 +1270,57 @@ export function App() {
             </>
           )}
 
-          {/* CHECKLISTS */}
-          {tab === 'checklists' && content && !checklistId && (
-            <div class="list">
-              {content.checklists
-                .slice()
-                .sort((a, b) => Number(b.roles.includes(profile.role)) - Number(a.roles.includes(profile.role)))
-                .map((cl) => {
-                  const steps = loc(cl.steps);
-                  const dn = steps.filter((_, i) => profile.done[`${cl.id}:${i}`]).length;
-                  return (
-                    <button
-                      key={cl.id}
-                      type="button"
-                      class="li"
-                      onClick={() => navigate({ ...ROOT_ROUTE, tab: 'checklists', checklistId: cl.id })}
-                    >
-                      <span class="grow">
-                        <b>{loc(cl.title)}</b>
-                        <br />
-                        <span class="small muted">
-                          {t.stepsOf.replace('{done}', String(dn)).replace('{total}', String(steps.length))}
-                          {cl.dueNote ? ` · ${loc(cl.dueNote)}` : ''}
-                        </span>
-                      </span>
-                      <span class="chev">›</span>
-                    </button>
-                  );
-                })}
-            </div>
-          )}
+          {/* CHECKLISTS — split by role + completed state & progress bar */}
+          {tab === 'checklists' && content && !checklistId && (() => {
+            const roleItems = content.checklists.filter((c) => c.roles.includes(profile.role));
+            const otherItems = content.checklists.filter((c) => !c.roles.includes(profile.role));
+            const renderCl = (cl: ContentBundle['checklists'][number]) => {
+              const steps = loc(cl.steps);
+              const dn = steps.filter((_, i) => profile.done[`${cl.id}:${i}`]).length;
+              const isDone = steps.length > 0 && dn === steps.length;
+              const pct = steps.length ? Math.round((dn / steps.length) * 100) : 0;
+              return (
+                <button
+                  key={cl.id}
+                  type="button"
+                  class={`li ${isDone ? 'cl-done' : ''}`}
+                  onClick={() => navigate({ ...ROOT_ROUTE, tab: 'checklists', checklistId: cl.id })}
+                >
+                  <span class={`cl-ic ${isDone ? 'done' : dn > 0 ? 'prog' : ''}`} aria-hidden="true">
+                    {isDone ? '✓' : dn > 0 ? dn : ''}
+                  </span>
+                  <span class="grow">
+                    <b>{loc(cl.title)}</b>
+                    <br />
+                    <span class="small muted">
+                      {t.stepsOf.replace('{done}', String(dn)).replace('{total}', String(steps.length))}
+                      {cl.dueNote ? ` · ${loc(cl.dueNote)}` : ''}
+                    </span>
+                    <div class="cl-bar">
+                      <div class={`cl-fill ${isDone ? 'done' : ''}`} style={`width:${pct}%`} />
+                    </div>
+                  </span>
+                  {isDone ? <span class="pill ok">✓ {r.doneBadge}</span> : <span class="chev">›</span>}
+                </button>
+              );
+            };
+            return (
+              <>
+                {roleItems.length > 0 && (
+                  <>
+                    <h3>{r.forYourRole} · {roleLabel}</h3>
+                    <div class="list">{roleItems.map(renderCl)}</div>
+                  </>
+                )}
+                {otherItems.length > 0 && (
+                  <>
+                    <h3>{r.otherChecklists}</h3>
+                    <div class="list">{otherItems.map(renderCl)}</div>
+                  </>
+                )}
+              </>
+            );
+          })()}
 
           {tab === 'checklists' && content && checklistId && (() => {
             const cl = content.checklists.find((c) => c.id === checklistId);
@@ -1403,7 +1600,10 @@ export function App() {
                   key={role}
                   type="button"
                   class={`opt ${profile.role === role ? 'sel' : ''}`}
-                  onClick={() => updateProfile({ role })}
+                  onClick={() => {
+                    updateProfile({ role });
+                    setPreviewSched(false);
+                  }}
                 >
                   <span class="grow">
                     <b>{label}</b>
@@ -1475,23 +1675,25 @@ export function App() {
           {/* MORE: My group and dates */}
           {tab === 'more' && moreSub === 'setup' && (
             <div class="box">
-              <label class="field">
-                <span class="small muted">{t.chooseGroup}</span>
-                <select
-                  value={profile.groupSlug}
-                  onChange={(e) => {
-                    const slug = (e.target as HTMLSelectElement).value;
-                    const grp = schedIndex?.groups.find((g) => g.slug === slug);
-                    updateProfile({ groupSlug: slug, groupName: grp?.group || slug.toUpperCase() });
-                  }}
-                >
-                  {(schedIndex?.groups || [{ group: profile.groupName, slug: profile.groupSlug }]).map((g) => (
-                    <option key={g.slug} value={g.slug}>
-                      {g.group}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {profile.role === 'student' && (
+                <label class="field">
+                  <span class="small muted">{t.chooseGroup}</span>
+                  <select
+                    value={profile.groupSlug}
+                    onChange={(e) => {
+                      const slug = (e.target as HTMLSelectElement).value;
+                      const grp = schedIndex?.groups.find((g) => g.slug === slug);
+                      updateProfile({ groupSlug: slug, groupName: grp?.group || slug.toUpperCase() });
+                    }}
+                  >
+                    {(schedIndex?.groups || [{ group: profile.groupName, slug: profile.groupSlug }]).map((g) => (
+                      <option key={g.slug} value={g.slug}>
+                        {g.group}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <div class="grid2">
                 <label class="field">
                   <span class="small muted">{t.entryDate}</span>

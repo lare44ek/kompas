@@ -371,6 +371,63 @@
   ],
   "checklists": [
     {
+      "id": "pre-arrival",
+      "roles": ["applicant"],
+      "source": "IMO RGU · rguk.ru",
+      "checkedAt": "2026-10-21",
+      "title": {
+        "ru": "Подготовка к приезду в Россию",
+        "en": "Prepare for arrival in Russia",
+        "ar": "الاستعداد للوصول إلى روسيا",
+        "bn": "রাশিয়ায় আসার প্রস্তুতি",
+        "tk": "Russiýa gelmäge taýýarlyk"
+      },
+      "dueNote": {
+        "ru": "Проверь документы за 1–2 недели до вылета",
+        "en": "Check all documents 1–2 weeks before your flight",
+        "ar": "تحقق من جميع المستندات قبل السفر بأسبوع إلى أسبوعين",
+        "bn": "ফ্লাইটের ১–২ সপ্তাহ আগে সব কাগজপত্র যাচাই করুন",
+        "tk": "Uçmazdan 1–2 hepde öň ähli resminamalary barlaň"
+      },
+      "steps": {
+        "ru": [
+          "Проверь срок действия загранпаспорта и приготовь его нотариальный перевод на русский.",
+          "Распечатай приглашение от университета, учебную визу и выписку о зачислении.",
+          "Подготовь медсправки с заверенным переводом: форма 086/у, тест на ВИЧ, флюорография, прививка от кори.",
+          "Сделай матовые фото 3×4 см (6–8 шт.) и возьми деньги на оплату первого месяца общежития и SIM-карты.",
+          "Сохрани в «Карте» адрес общежития и главного корпуса — они откроются без интернета в аэропорту."
+        ],
+        "en": [
+          "Check your passport validity and prepare a notarized Russian translation.",
+          "Print your university invitation, student visa, and enrolment extract.",
+          "Prepare medical documents with certified translation: form 086/u, HIV test, chest X-ray, measles vaccination.",
+          "Bring 6–8 matte photos (3×4 cm) and funds for the first month of dormitory + a Russian SIM card.",
+          "Check your dormitory and main building addresses in the Map tab — they work offline at the airport."
+        ],
+        "ar": [
+          "تحقق من صلاحية جواز السفر وجهّز ترجمة موثقة إلى الروسية.",
+          "اطبع دعوة الجامعة وتأشيرة الدراسة ومستخرج القبول.",
+          "جهّز الشهادات الطبية مع ترجمة معتمدة: نموذج 086/u، فحص HIV، أشعة الصدر، تطعيم الحصبة.",
+          "أحضر 6–8 صور مطفية مقاس 3×4 سم ومبلغاً للشهر الأول في السكن وشريحة اتصال.",
+          "تحقق من عنوان السكن والمبنى الرئيسي في تبويب «الخريطة» — يعمل بدون إنترنت في المطار."
+        ],
+        "bn": [
+          "পাসপোর্টের মেয়াদ যাচাই করুন এবং রুশ ভাষায় নোটারাইজড অনুবাদ প্রস্তুত করুন।",
+          "বিশ্ববিদ্যালয়ের আমন্ত্রণপত্র, স্টুডেন্ট ভিসা ও ভর্তি আদেশ প্রিন্ট করুন।",
+          "সত্যায়িত অনুবাদসহ মেডিকেল কাগজ (086/u, HIV টেস্ট, এক্স-রে, হামের টিকা) প্রস্তুত করুন।",
+          "৬–৮ কপি ৩×৪ ম্যাট ছবি এবং প্রথম মাসের হোস্টেল ও সিমের জন্য টাকা রাখুন।",
+          "ম্যাপ ট্যাবে হোস্টেল ও মূল ভবনের ঠিকানা দেখে রাখুন — বিমানবন্দরে অফলাইনেও খুলবে।"
+        ],
+        "tk": [
+          "Daşary ýurt pasportynyň möhletini barlaň we rus diline notarial terjimesini taýýarlaň.",
+          "Uniwersitet çakylygyny, okuw wizasyny we kabul ediş buýrugyny çap ediň.",
+          "Tassyklanan terjimeli lukman kepilnamalaryny taýýarlaň: 086/u, WIÇ, flýuorografiýa, gyzamyk sanjymy.",
+          "6–8 sany 3×4 sm mat surat hem-de ýatakhana we SIM-karta üçin pul alyň.",
+          "«Karta» bölüminde ýatakhana we baş binanyň salgysyny barlaň — aeroportda internetsiz açylýar."
+        ]
+      }
+    },
+    {
       "id": "first",
       "roles": ["applicant", "student"],
       "source": "IMO RGU",
