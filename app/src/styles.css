@@ -117,10 +117,33 @@ a { color: var(--accent); }
 }
 
 .offbanner {
-  background: var(--fill);
-  color: var(--ink);
+  flex: none;
+  margin: 4px 14px 2px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff4e5;
+  border: 1px solid rgba(180, 83, 9, 0.32);
+  color: var(--warn);
   font-size: 13px;
-  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  .offbanner {
+    background: rgba(240, 140, 0, 0.14);
+    border-color: rgba(240, 140, 0, 0.35);
+  }
+}
+.offbanner svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .body {

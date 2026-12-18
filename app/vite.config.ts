@@ -32,6 +32,10 @@ export default defineConfig({
         globIgnores: ['data/schedule/groups/*.json'],
         runtimeCaching: [
           {
+            urlPattern: ({ url }) => url.searchParams.has('__ping'),
+            handler: 'NetworkOnly'
+          },
+          {
             urlPattern: /\/data\/schedule\/.*\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {

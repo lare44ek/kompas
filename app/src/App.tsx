@@ -309,13 +309,57 @@ export function App() {
   }, [lang, langMeta.dir]);
 
   useEffect(() => {
-    const on = () => setOnline(true);
+    let alive = true;
+    const probeNetwork = async (): Promise<boolean> => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        if (alive) setOnline(false);
+        return false;
+      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      try {
+        const res = await fetch(`./manifest.webmanifest?__ping=${Date.now()}`, {
+          method: 'HEAD',
+          cache: 'no-store',
+          signal: ctrl.signal
+        });
+        const ok = res.ok;
+        if (alive) setOnline(ok);
+        return ok;
+      } catch {
+        if (alive) setOnline(false);
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const on = () => void probeNetwork();
     const off = () => setOnline(false);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') void probeNetwork();
+    };
+
+    void probeNetwork();
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
+    window.addEventListener('focus', on);
+    document.addEventListener('visibilitychange', onVis);
+    const conn = (navigator as Navigator & { connection?: EventTarget }).connection;
+    conn?.addEventListener('change', on);
+
+    const iv = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void probeNetwork();
+    }, 10000);
+
     return () => {
+      alive = false;
+      window.clearInterval(iv);
       window.removeEventListener('online', on);
       window.removeEventListener('offline', off);
+      window.removeEventListener('focus', on);
+      document.removeEventListener('visibilitychange', onVis);
+      conn?.removeEventListener('change', on);
     };
   }, []);
 
@@ -335,6 +379,24 @@ export function App() {
   const loadGroupSchedule = async (slug: string, forceToast = false) => {
     const cached = await idbGet<GroupSchedule>(`sched:${slug}`);
     if (cached) setSchedule(cached);
+    if (forceToast) {
+      try {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 3000);
+        const ping = await fetch(`./manifest.webmanifest?__ping=${Date.now()}`, {
+          method: 'HEAD',
+          cache: 'no-store',
+          signal: ctrl.signal
+        });
+        clearTimeout(tm);
+        if (!ping.ok) throw new Error('offline');
+        setOnline(true);
+      } catch {
+        setOnline(false);
+        flash(t.offline);
+        return;
+      }
+    }
     try {
       const res = await fetch(`./data/schedule/groups/${slug}.json`, { cache: 'no-cache' });
       if (res.ok) {
@@ -709,7 +771,10 @@ export function App() {
         </header>
 
         {!online && (
-          <div class="offbanner">
+          <div class="offbanner" role="status">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
+            </svg>
             <b>{t.offline}</b>
           </div>
         )}
