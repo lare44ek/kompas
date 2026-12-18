@@ -85,9 +85,13 @@ export function FloorPlan({
   const cells = useMemo(() => {
     return floorData.c.map((raw, i) => {
       const [tCell, x, y, w, h, v, p, lp] = raw;
-      const id = tCell === 'r' && v ? v : null;
+      const isRoom =
+        (tCell === 'r' || tCell === 'h' || tCell === 'w') &&
+        !!v &&
+        v !== 'Lecture hall';
+      const id = isRoom ? v! : null;
       const meta = id ? bundle.rooms[id] : undefined;
-      const rawLab = id ? meta?.l || id : null;
+      const rawLab = id ? meta?.l || id : tCell === 'w' ? 'WC' : null;
       return {
         i,
         t: tCell,
@@ -115,7 +119,7 @@ export function FloorPlan({
       for (const [fKey, fl] of Object.entries(fls)) {
         for (const raw of fl.c) {
           const [tCell, , , , , v] = raw;
-          if (tCell !== 'r' || !v) continue;
+          if ((tCell !== 'r' && tCell !== 'h') || !v || v === 'Lecture hall') continue;
           const meta = bundle.rooms[v] || {};
           const rawLab = meta.l || v;
           const locLab = trPlan(rawLab).toLowerCase();
@@ -175,7 +179,7 @@ export function FloorPlan({
     building === 'b1'
       ? floor === 1
         ? t.floorNote1
-        : floor === 3
+        : floor === 2 || floor === 3
           ? t.floorNote3
           : floor === 7
             ? t.floorNote7
@@ -311,6 +315,26 @@ export function FloorPlan({
                 .map((c) => (
                   <rect key={c.i} class="fp-c" x={c.x} y={c.y} width={c.w} height={c.h} />
                 ))}
+              {(floorData.gh || []).map((g, idx) => {
+                const arr = g as [string, number, number, number, number, string?];
+                if (arr[0] !== 'r') return null;
+                const [, gx, gy, gw, ghH, glbl] = arr;
+                return (
+                  <g key={`gh-${idx}`}>
+                    <rect class="fp-gh" x={gx} y={gy} width={gw} height={ghH} />
+                    {glbl && (
+                      <text
+                        class="fp-tx"
+                        x={gx + gw / 2}
+                        y={gy + ghH / 2}
+                        style={`font-size:${9.5 / Math.sqrt(zoom)}px`}
+                      >
+                        {trPlan(glbl)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
               {cells
                 .filter((c) => c.t !== 'c' && c.t !== 'p')
                 .map((c) => {
@@ -331,17 +355,26 @@ export function FloorPlan({
                   if (c.t === 'v') {
                     return <rect key={c.i} class="fp-v" x={c.x} y={c.y} width={c.w} height={c.h} />;
                   }
+                  let tiers = '';
+                  if (c.t === 'h') {
+                    for (let k = 1; k <= 6; k++) {
+                      const tx = c.x + c.w * (0.05 + k * 0.06);
+                      tiers += `M${tx} ${c.y + c.h * 0.12}V${c.y + c.h * 0.88}`;
+                    }
+                  }
                   return (
-                    <rect
-                      key={c.i}
-                      class={`fp-r${c.meta?.k ? ' key' : ''}${isSel ? ' sel' : ''}`}
-                      x={c.x}
-                      y={c.y}
-                      width={c.w}
-                      height={c.h}
-                      style={c.id ? 'cursor:pointer' : undefined}
-                      onClick={() => c.id && onSelectFloor(building, floor, c.id)}
-                    />
+                    <g key={c.i}>
+                      <rect
+                        class={`fp-r${c.meta?.k ? ' key' : ''}${isSel ? ' sel' : ''}`}
+                        x={c.x}
+                        y={c.y}
+                        width={c.w}
+                        height={c.h}
+                        style={c.id ? 'cursor:pointer' : undefined}
+                        onClick={() => c.id && onSelectFloor(building, floor, c.id)}
+                      />
+                      {tiers && <path class="fp-hr" d={tiers} />}
+                    </g>
                   );
                 })}
             </>
@@ -350,16 +383,20 @@ export function FloorPlan({
           {cells.map((c) => {
             if (!c.lab) return null;
             const isSel = !!c.id && c.id === selectedRoom;
-            const fs = (c.id ? 11 : 10) / zoom;
+            const fs = Math.max(7, Math.min(13, (c.t === 'h' ? 12.5 : c.id ? 10.8 : 9.8) / Math.sqrt(zoom)));
+            const estW = c.lab.length * fs * 0.58 + 4;
+            const rot = c.w < estW && c.h >= estW;
+            const maxDim = Math.max(c.w, c.h);
             const minDim = Math.min(c.w, c.h);
-            if (!isSel && minDim * zoom < 13 && c.lab.length > 4) return null;
+            if (!isSel && (minDim * zoom < 10 || (maxDim * zoom < estW && c.lab.length > 4))) return null;
             return (
               <text
                 key={`t-${c.i}`}
                 class={`fp-t${isSel ? ' on' : c.meta?.k ? ' k' : ''}`}
                 x={c.cx}
                 y={c.cy}
-                style={`font-size:${Math.max(7, Math.min(13, fs))}px`}
+                transform={rot ? `rotate(-90 ${c.cx} ${c.cy})` : undefined}
+                style={`font-size:${fs}px`}
               >
                 {c.lab}
               </text>
@@ -410,7 +447,9 @@ export function FloorPlan({
         <div class="box">
           <b>{activeCell.lab}</b>
           <span class="small">
-            {t.roomInfoTpl.replace('{room}', activeCell.lab || '').replace('{floor}', String(floor))}
+            {activeCell.id === '1221'
+              ? pl.dean1221
+              : t.roomInfoTpl.replace('{room}', activeCell.lab || '').replace('{floor}', String(floor))}
           </span>
         </div>
       )}

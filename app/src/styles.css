@@ -580,6 +580,8 @@ h3, .sech {
 .fp-stl { stroke: var(--muted); stroke-width: 0.8; }
 .fp-l rect { fill: var(--fill); }
 .fp-l path, .fp-sl { fill: none; stroke: var(--muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.fp-hr { fill: none; stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fp-gh { fill: none; stroke: var(--muted); stroke-width: 1.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
 .fp-v { fill: none; stroke: var(--muted); stroke-width: 1px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .fp-pb { fill: none; stroke: var(--ink); stroke-width: 3.5px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
 .fp-w { fill: none; stroke: var(--ink); stroke-opacity: 0.52; stroke-width: 1px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
