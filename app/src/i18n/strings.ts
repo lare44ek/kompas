@@ -677,6 +677,9 @@ export interface MoreStrings {
   copyBtn: string;
   chooseInstitute: string;
   allInstitutes: string;
+  cancelBtn: string;
+  deleteShort: string;
+  deleteConfirmSub: string;
   future: Record<'news' | 'grants' | 'contests' | 'cafes', [string, string]>;
 }
 
@@ -703,6 +706,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     copyBtn: 'Скопировать',
     chooseInstitute: 'Институт',
     allInstitutes: 'Все институты',
+    cancelBtn: 'Отмена',
+    deleteShort: 'Удалить',
+    deleteConfirmSub: 'Даты, роль, группа и отметки чек-листов будут удалены с этого телефона.',
     future: {
       news: ['Новости вуза', 'Объявления ИМО и университета для иностранных студентов.'],
       grants: ['Бесплатное обучение: квоты и гранты', 'Условия квот, стипендий и грантовых программ.'],
@@ -732,6 +738,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     copyBtn: 'Copy',
     chooseInstitute: 'Institute',
     allInstitutes: 'All institutes',
+    cancelBtn: 'Cancel',
+    deleteShort: 'Delete',
+    deleteConfirmSub: 'Your dates, role, group, and checklist marks will be removed from this phone.',
     future: {
       news: ['University news', 'Announcements from IMO and the university for international students.'],
       grants: ['Free study: quotas and grants', 'Scholarships, quotas, and grant opportunities.'],
@@ -761,6 +770,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     copyBtn: 'نسخ',
     chooseInstitute: 'المعهد',
     allInstitutes: 'جميع المعاهد',
+    cancelBtn: 'إلغاء',
+    deleteShort: 'حذف',
+    deleteConfirmSub: 'سيتم حذف التواريخ والدور والمجموعة وعلامات القوائم من هذا الهاتف.',
     future: {
       news: ['أخبار الجامعة', 'إعلانات الجامعة ومكتب IMO للطلاب الدوليين.'],
       grants: ['الدراسة المجانية: المنح والحصص', 'معلومات عن المنح الدراسية والحصص المتاحة.'],
@@ -790,6 +802,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     copyBtn: 'কপি',
     chooseInstitute: 'ইনস্টিটিউট',
     allInstitutes: 'সব ইনস্টিটিউট',
+    cancelBtn: 'বাতিল',
+    deleteShort: 'মুছুন',
+    deleteConfirmSub: 'আপনার তারিখ, ভূমিকা, গ্রুপ ও চেকলিস্টের অগ্রগতি এই ফোন থেকে মুছে যাবে।',
     future: {
       news: ['বিশ্ববিদ্যালয়ের খবর', 'আন্তর্জাতিক শিক্ষার্থীদের জন্য IMO ও বিশ্ববিদ্যালয়ের ঘোষণা।'],
       grants: ['বিনামূল্যে পড়াশোনা: কোটা ও গ্র্যান্ট', 'বৃত্তি, কোটা ও অনুদান সংক্রান্ত তথ্য।'],
@@ -819,6 +834,9 @@ export const MORE_DICT: Record<LangCode, MoreStrings> = {
     copyBtn: 'Göçür',
     chooseInstitute: 'Institut',
     allInstitutes: 'Ähli institutlar',
+    cancelBtn: 'Ýatyr',
+    deleteShort: 'Poz',
+    deleteConfirmSub: 'Seneleriň, derejäň, toparyň we sanaw bellikleriň bu telefondan pozular.',
     future: {
       news: ['Uniwersitet täzelikleri', 'Daşary ýurtly talyplar üçin IMO bildirişleri.'],
       grants: ['Mugt okuw: kwotalar we grantlar', 'Stipendiýalar we grant maksatnamalary.'],

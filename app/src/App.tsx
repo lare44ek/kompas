@@ -483,8 +483,7 @@ export function App() {
         {withRefresh && (
           <button
             type="button"
-            class="btn ghost"
-            style="flex:0 0 auto"
+            class="btn ghost auto"
             onClick={() => void loadGroupSchedule(profile.groupSlug, true)}
           >
             {t.refresh}
@@ -1785,14 +1784,15 @@ export function App() {
                   {t.deleteData}
                 </button>
               ) : (
-                <div class="box small">
+                <div class="box small keep bad">
                   <b style="color:var(--bad)">{t.deleteConfirm}</b>
+                  <span class="muted">{m.deleteConfirmSub}</span>
                   <div class="row" style="margin-top:6px">
                     <button type="button" class="btn ghost" onClick={() => setDelConfirmOpen(false)}>
-                      {t.back}
+                      {m.cancelBtn}
                     </button>
                     <button type="button" class="btn danger" onClick={handleDeleteAll}>
-                      {t.deleteData}
+                      {m.deleteShort}
                     </button>
                   </div>
                 </div>
@@ -1842,7 +1842,6 @@ export function App() {
                   </button>
                   <a
                     class="btn ghost"
-                    style="text-decoration:none"
                     href={`mailto:${content.imo.email}?subject=Kompas%20error%20${ar.id}`}
                   >
                     {t.reportError}
