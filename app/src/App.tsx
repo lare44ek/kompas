@@ -1211,6 +1211,7 @@ export function App() {
               lang={lang}
               t={t}
               onSelectFloor={(b, f, room) => setMapState({ building: b, floor: f, room })}
+              onToast={flash}
             />
           )}
 

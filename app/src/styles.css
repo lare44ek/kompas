@@ -592,16 +592,23 @@ h3, .sech {
 .fp-t.k { fill: var(--accent); }
 .fp-t.on { fill: var(--accent-ink); }
 .fp-tx { fill: var(--muted); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.fp-tx.dean { fill: var(--accent); font-weight: 600; }
+.fp-tx.ab { fill: var(--muted); font-weight: 700; }
 
 .toast {
   position: fixed;
-  bottom: 72px;
+  bottom: 74px;
   left: 50%;
   transform: translateX(-50%);
+  max-width: min(360px, calc(100vw - 28px));
   background: var(--ink);
   color: var(--screen);
-  padding: 9px 14px;
-  border-radius: 10px;
-  font-size: 13px;
-  z-index: 30;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  z-index: 50;
 }

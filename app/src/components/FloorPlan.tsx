@@ -52,6 +52,7 @@ interface FloorPlanProps {
   lang: LangCode;
   t: Dict;
   onSelectFloor: (b: string, f: number, roomId: string | null) => void;
+  onToast: (msg: string) => void;
 }
 
 export function FloorPlan({
@@ -61,7 +62,8 @@ export function FloorPlan({
   selectedRoom,
   lang,
   t,
-  onSelectFloor
+  onSelectFloor,
+  onToast
 }: FloorPlanProps) {
   const pl = PLAN_LABELS[lang] || PLAN_LABELS.ru;
   const trPlan = (s: string) => pl[s] || s;
@@ -115,6 +117,7 @@ export function FloorPlan({
     setSearchMsg('');
     if (!q) return;
 
+    const qNorm = q.replace(/^([13][1-8]\d\d)[абab]$/, '$1');
     for (const [bk, fls] of Object.entries(bundle.floors)) {
       for (const [fKey, fl] of Object.entries(fls)) {
         for (const raw of fl.c) {
@@ -123,14 +126,19 @@ export function FloorPlan({
           const meta = bundle.rooms[v] || {};
           const rawLab = meta.l || v;
           const locLab = trPlan(rawLab).toLowerCase();
-          if (rawLab.toLowerCase().includes(q) || locLab.includes(q) || (meta.i || '').toLowerCase().includes(q)) {
+          if (
+            rawLab.toLowerCase().includes(q) ||
+            rawLab.toLowerCase() === qNorm ||
+            locLab.includes(q) ||
+            (meta.i || '').toLowerCase().includes(q)
+          ) {
             onSelectFloor(bk, Number(fKey), v);
             return;
           }
         }
       }
     }
-    const m = q.match(/^([13])([1-8])(\d\d)$/);
+    const m = qNorm.match(/^([13])([1-8])(\d\d)$/);
     if (m) {
       const bk = `b${m[1]}`;
       const flNum = Number(m[2]);
@@ -232,7 +240,7 @@ export function FloorPlan({
               type="button"
               class="chip dis"
               title={t.floorsClosed}
-              onClick={() => setSearchMsg(t.floorsClosed)}
+              onClick={() => onToast(t.floorsClosed)}
             >
               {t.floor} {f}
             </button>
@@ -406,14 +414,17 @@ export function FloorPlan({
           {(floorData.tx || []).map(([x, y, txt, rot, dx, dy], idx) => {
             const lx = x + (dx || 0);
             const ly = y + (dy || 0);
+            const isAb = txt === 'а' || txt === 'б';
+            const isDean = txt.startsWith('Деканат') || txt.startsWith('Чикунов');
+            const baseFs = isAb ? 7.8 : isDean ? 9.6 : 10;
             return (
               <text
                 key={`tx-${idx}`}
-                class="fp-tx"
+                class={`fp-tx${isDean ? ' dean' : isAb ? ' ab' : ''}`}
                 x={lx}
                 y={ly}
                 transform={rot ? `rotate(${rot} ${lx} ${ly})` : undefined}
-                style={`font-size:${10 / Math.sqrt(zoom)}px`}
+                style={`font-size:${baseFs / Math.sqrt(zoom)}px`}
               >
                 {trPlan(txt)}
               </text>
@@ -449,7 +460,13 @@ export function FloorPlan({
           <span class="small">
             {activeCell.id === '1221'
               ? pl.dean1221
-              : t.roomInfoTpl.replace('{room}', activeCell.lab || '').replace('{floor}', String(floor))}
+              : activeCell.id === '1701'
+                ? pl.dean1701
+                : activeCell.id === '1702'
+                  ? pl.dean1702
+                  : activeCell.id === '1709'
+                    ? pl.dean1709
+                    : t.roomInfoTpl.replace('{room}', activeCell.lab || '').replace('{floor}', String(floor))}
           </span>
         </div>
       )}
