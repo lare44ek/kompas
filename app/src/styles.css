@@ -575,7 +575,28 @@ h3, .sech {
 .fp-r, .fp-s, .fp-l rect { fill: var(--panel); stroke: var(--ink); stroke-opacity: 0.5; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .fp-r.np { stroke: none; }
 .fp-r.key { fill: var(--accent-soft); stroke: var(--accent); stroke-opacity: 1; }
+.fp-r.rt-a { fill: rgba(43, 122, 75, 0.16); stroke: var(--ok); stroke-opacity: 1; }
 .fp-r.sel { fill: var(--accent); stroke: var(--accent); stroke-opacity: 1; }
+.fp-rt { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fp-rt.h { stroke: var(--panel); stroke-width: 7px; }
+.fp-rt.l { stroke: var(--accent); stroke-width: 3.5px; }
+.fp-mk-a { fill: var(--ok); stroke: var(--panel); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fp-mk-b { fill: var(--accent); stroke: var(--panel); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rt-row { display: flex; gap: 8px; align-items: center; }
+.rt-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--accent);
+}
+.rt-dot.a { background: var(--ok); }
+.rt-steps { margin: 4px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; color: var(--ink); }
 .fp-s { fill: url(#fpStPwa); }
 .fp-stl { stroke: var(--muted); stroke-width: 0.8; }
 .fp-l rect { fill: var(--fill); }

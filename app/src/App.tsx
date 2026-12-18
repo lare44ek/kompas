@@ -1726,7 +1726,7 @@ export function App() {
                 type="button"
                 class="btn ghost"
                 onClick={() => {
-                  setMapState({ building: 'b1', floor: 4, room: null });
+                  setMapState({ building: 'b1', floor: 4, room: '1401' });
                   navigate({ ...ROOT_ROUTE, tab: 'map', placeId: 'b1', indoor: true });
                 }}
               >

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PLAN_LABELS, type Dict } from '../i18n/strings';
+import { buildRoomCatalog, findIndoorRoute, resolveRoomQuery } from '../lib/routing';
 import type { LangCode } from '../lib/storage';
 
 export type FloorCellRaw = [
@@ -69,6 +70,10 @@ export function FloorPlan({
   const trPlan = (s: string) => pl[s] || s;
   const [query, setQuery] = useState('');
   const [searchMsg, setSearchMsg] = useState('');
+  const [routeOpen, setRouteOpen] = useState(false);
+  const [fromQuery, setFromQuery] = useState('');
+  const [toQuery, setToQuery] = useState('');
+  const [activeSegIdx, setActiveSegIdx] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ sx: number; sy: number; px: number; py: number; moved: boolean } | null>(null);
@@ -83,6 +88,46 @@ export function FloorPlan({
     setZoom(1);
     setPan({ x: 0, y: 0 });
   }, [building, floor]);
+
+  const catalog = useMemo(() => buildRoomCatalog(bundle, trPlan), [bundle, lang]);
+  const bNames = useMemo(
+    () => ({ b1: t.building1, b3: t.building3 }),
+    [t.building1, t.building3]
+  );
+
+  const fromEp = useMemo(
+    () => resolveRoomQuery(catalog, fromQuery, building),
+    [catalog, fromQuery, building]
+  );
+  const toEp = useMemo(
+    () => resolveRoomQuery(catalog, toQuery, building),
+    [catalog, toQuery, building]
+  );
+
+  const routeResult = useMemo(() => {
+    if (!routeOpen || !fromEp || !toEp || fromEp.key === toEp.key) return null;
+    return findIndoorRoute(bundle, fromEp, toEp, pl, bNames);
+  }, [routeOpen, fromEp, toEp, bundle, pl, bNames]);
+
+  // Auto-focus first route segment when a new route is built
+  useEffect(() => {
+    if (!routeResult || routeResult.segments.length === 0) return;
+    setActiveSegIdx(0);
+    const first = routeResult.segments[0];
+    if (first.building !== building || first.floor !== floor) {
+      onSelectFloor(first.building, first.floor, toEp?.building === first.building && toEp?.floor === first.floor ? toEp.id : null);
+    }
+  }, [routeResult?.from.key, routeResult?.to.key]);
+
+  // Current floor's route segment(s)
+  const currentFloorSeg = useMemo(() => {
+    if (!routeResult) return null;
+    const exactSeg = routeResult.segments[activeSegIdx];
+    if (exactSeg && exactSeg.building === building && exactSeg.floor === floor) {
+      return exactSeg;
+    }
+    return routeResult.segments.find((s) => s.building === building && s.floor === floor) || null;
+  }, [routeResult, activeSegIdx, building, floor]);
 
   const cells = useMemo(() => {
     return floorData.c.map((raw, i) => {
@@ -117,27 +162,13 @@ export function FloorPlan({
     setSearchMsg('');
     if (!q) return;
 
-    const qNorm = q.replace(/^([13][1-8]\d\d)[абab]$/, '$1');
-    for (const [bk, fls] of Object.entries(bundle.floors)) {
-      for (const [fKey, fl] of Object.entries(fls)) {
-        for (const raw of fl.c) {
-          const [tCell, , , , , v] = raw;
-          if ((tCell !== 'r' && tCell !== 'h') || !v || v === 'Lecture hall') continue;
-          const meta = bundle.rooms[v] || {};
-          const rawLab = meta.l || v;
-          const locLab = trPlan(rawLab).toLowerCase();
-          if (
-            rawLab.toLowerCase().includes(q) ||
-            rawLab.toLowerCase() === qNorm ||
-            locLab.includes(q) ||
-            (meta.i || '').toLowerCase().includes(q)
-          ) {
-            onSelectFloor(bk, Number(fKey), v);
-            return;
-          }
-        }
-      }
+    const matched = resolveRoomQuery(catalog, val, building);
+    if (matched) {
+      onSelectFloor(matched.building, matched.floor, matched.id === 'entrance-b1' ? null : matched.id);
+      return;
     }
+
+    const qNorm = q.replace(/^([13][1-8]\d\d)[абab]$/, '$1');
     const m = qNorm.match(/^([13])([1-8])(\d\d)$/);
     if (m) {
       const bk = `b${m[1]}`;
@@ -196,9 +227,28 @@ export function FloorPlan({
               : ''
       : '';
 
+  const specialRoomDesc = (id: string | null, lab: string | null): string => {
+    if (id === '1221') return pl.dean1221;
+    if (id === '1401') return pl.imo1401;
+    if (id === '1403') return pl.imo1403;
+    if (id === '1404') return pl.imo1404;
+    if (id === '1405') return pl.imo1405;
+    if (id === '1701') return pl.dean1701;
+    if (id === '1702') return pl.dean1702;
+    if (id === '1709') return pl.dean1709;
+    return t.roomInfoTpl.replace('{room}', lab || '').replace('{floor}', String(floor));
+  };
+
+  const isStartCell = (cellId: string | null) =>
+    !!(routeResult && cellId && routeResult.from.building === building && routeResult.from.floor === floor && routeResult.from.id === cellId);
+  const isEndCell = (cellId: string | null) =>
+    !!(routeResult && cellId && routeResult.to.building === building && routeResult.to.floor === floor && routeResult.to.id === cellId);
+
+  const markerR = Math.max(8, Math.min(18, vbW / 44));
+
   return (
     <div class="fp-box">
-      <div class="row">
+      <div class="row" style="align-items:center">
         <button
           type="button"
           class={`chip ${building === 'b1' ? 'on' : ''}`}
@@ -213,15 +263,112 @@ export function FloorPlan({
         >
           {t.building3}
         </button>
+        <button
+          type="button"
+          class={`chip ${routeOpen ? 'on' : ''}`}
+          style="margin-inline-start:auto"
+          onClick={() => setRouteOpen((v) => !v)}
+        >
+          ⇄ {pl.rtBtn}
+        </button>
       </div>
 
-      <input
-        class="input"
-        type="search"
-        value={query}
-        placeholder={t.searchRoom}
-        onInput={(e) => handleSearch((e.target as HTMLInputElement).value)}
-      />
+      {!routeOpen ? (
+        <input
+          class="input"
+          type="search"
+          value={query}
+          placeholder={t.searchRoom}
+          onInput={(e) => handleSearch((e.target as HTMLInputElement).value)}
+        />
+      ) : (
+        <div class="box" style="gap:8px;padding:12px">
+          <datalist id="kompasRoomsDatalist">
+            {catalog.map((ep) => (
+              <option
+                key={ep.key}
+                value={ep.label}
+                label={`${bNames[ep.building as 'b1' | 'b3'] || ep.building} · ${t.floor} ${ep.floor}`}
+              />
+            ))}
+          </datalist>
+          <div class="rt-row">
+            <span class="rt-dot a">A</span>
+            <input
+              class="input grow"
+              type="search"
+              list="kompasRoomsDatalist"
+              value={fromQuery}
+              placeholder={pl.rtFrom}
+              onInput={(e) => setFromQuery((e.target as HTMLInputElement).value)}
+            />
+          </div>
+          <div class="rt-row">
+            <span class="rt-dot">B</span>
+            <input
+              class="input grow"
+              type="search"
+              list="kompasRoomsDatalist"
+              value={toQuery}
+              placeholder={pl.rtTo}
+              onInput={(e) => setToQuery((e.target as HTMLInputElement).value)}
+            />
+          </div>
+          <div class="chips">
+            <button
+              type="button"
+              class="chip"
+              onClick={() => {
+                setFromQuery(toQuery);
+                setToQuery(fromQuery);
+              }}
+            >
+              ⇅ {pl.rtSwap}
+            </button>
+            {(fromQuery || toQuery) && (
+              <button
+                type="button"
+                class="chip"
+                onClick={() => {
+                  setFromQuery('');
+                  setToQuery('');
+                }}
+              >
+                ✕ {pl.rtClear}
+              </button>
+            )}
+          </div>
+          {fromQuery.trim() && toQuery.trim() && (!fromEp || !toEp) && (
+            <span class="small muted">{pl.rtNotFound}</span>
+          )}
+          {fromEp && toEp && fromEp.key === toEp.key && (
+            <span class="small muted">{pl.rtSame}</span>
+          )}
+          {routeResult && routeResult.segments.length > 1 && (
+            <div class="chips">
+              {routeResult.segments.map((seg, idx) => {
+                const segLbl = (pl.rtSegLabel || '{b} · fl. {f}')
+                  .replace('{b}', seg.building === 'b1' ? `${pl.bShort} 1` : `${pl.bShort} 3`)
+                  .replace('{f}', String(seg.floor));
+                const isOn = idx === activeSegIdx && seg.building === building && seg.floor === floor;
+                return (
+                  <button
+                    key={`${seg.building}-${seg.floor}-${idx}`}
+                    type="button"
+                    class={`chip ${isOn ? 'on' : ''}`}
+                    onClick={() => {
+                      setActiveSegIdx(idx);
+                      onSelectFloor(seg.building, seg.floor, null);
+                    }}
+                  >
+                    {idx + 1}. {segLbl}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       <div class="chips">
         {bld.floors.map((f) =>
@@ -271,11 +418,12 @@ export function FloorPlan({
               <g clip-path="url(#fpClipPwa)">
                 {cells.map((c) => {
                   const pts = c.p?.map((q) => q.join(',')).join(' ') || '';
-                  const isSel = !!c.id && c.id === selectedRoom;
+                  const isSel = (!!c.id && c.id === selectedRoom) || isEndCell(c.id);
+                  const isStart = isStartCell(c.id);
                   const cls =
                     c.t === 'l'
                       ? 'fp-c'
-                      : `fp-r np${c.meta?.k ? ' key' : ''}${isSel ? ' sel' : ''}`;
+                      : `fp-r np${c.meta?.k ? ' key' : ''}${isStart ? ' rt-a' : ''}${isSel ? ' sel' : ''}`;
                   return (
                     <polygon
                       key={c.i}
@@ -346,7 +494,8 @@ export function FloorPlan({
               {cells
                 .filter((c) => c.t !== 'c' && c.t !== 'p')
                 .map((c) => {
-                  const isSel = !!c.id && c.id === selectedRoom;
+                  const isSel = (!!c.id && c.id === selectedRoom) || isEndCell(c.id);
+                  const isStart = isStartCell(c.id);
                   if (c.t === 's') {
                     return <rect key={c.i} class="fp-s" x={c.x} y={c.y} width={c.w} height={c.h} />;
                   }
@@ -373,7 +522,7 @@ export function FloorPlan({
                   return (
                     <g key={c.i}>
                       <rect
-                        class={`fp-r${c.meta?.k ? ' key' : ''}${isSel ? ' sel' : ''}`}
+                        class={`fp-r${c.meta?.k ? ' key' : ''}${isStart ? ' rt-a' : ''}${isSel ? ' sel' : ''}`}
                         x={c.x}
                         y={c.y}
                         width={c.w}
@@ -388,15 +537,50 @@ export function FloorPlan({
             </>
           )}
 
+          {/* Active Room-to-Room route polyline + A/B markers */}
+          {currentFloorSeg && currentFloorSeg.points.length >= 2 && (() => {
+            const dPath = `M${currentFloorSeg.points.map((q) => `${q[0]} ${q[1]}`).join('L')}`;
+            const [sx, sy] = currentFloorSeg.startPoint;
+            const [ex, ey] = currentFloorSeg.endPoint;
+            const startTxt = currentFloorSeg.startKind === 'start' ? 'A' : '↕';
+            const endTxt = currentFloorSeg.endKind === 'end' ? 'B' : '↕';
+            return (
+              <g>
+                <path class="fp-rt h" d={dPath} />
+                <path class="fp-rt l" d={dPath} />
+                <circle class="fp-mk-a" cx={sx} cy={sy} r={markerR} />
+                <text
+                  class="fp-t on"
+                  x={sx}
+                  y={sy}
+                  style={`font-size:${markerR * 1.05}px`}
+                >
+                  {startTxt}
+                </text>
+                <circle class="fp-mk-b" cx={ex} cy={ey} r={markerR} />
+                <text
+                  class="fp-t on"
+                  x={ex}
+                  y={ey}
+                  style={`font-size:${markerR * 1.05}px`}
+                >
+                  {endTxt}
+                </text>
+              </g>
+            );
+          })()}
+
           {cells.map((c) => {
             if (!c.lab) return null;
-            const isSel = !!c.id && c.id === selectedRoom;
+            const isSel = (!!c.id && c.id === selectedRoom) || isEndCell(c.id);
             const fs = Math.max(7, Math.min(13, (c.t === 'h' ? 12.5 : c.id ? 10.8 : 9.8) / Math.sqrt(zoom)));
             const estW = c.lab.length * fs * 0.58 + 4;
             const rot = c.w < estW && c.h >= estW;
             const maxDim = Math.max(c.w, c.h);
             const minDim = Math.min(c.w, c.h);
-            if (!isSel && (minDim * zoom < 10 || (maxDim * zoom < estW && c.lab.length > 4))) return null;
+            if (!isSel && !isStartCell(c.id) && (minDim * zoom < 10 || (maxDim * zoom < estW && c.lab.length > 4))) {
+              return null;
+            }
             return (
               <text
                 key={`t-${c.i}`}
@@ -415,8 +599,13 @@ export function FloorPlan({
             const lx = x + (dx || 0);
             const ly = y + (dy || 0);
             const isAb = txt === 'а' || txt === 'б';
-            const isDean = txt.startsWith('Деканат') || txt.startsWith('Чикунов');
-            const baseFs = isAb ? 7.8 : isDean ? 9.6 : 10;
+            const isDean =
+              txt.startsWith('Деканат') ||
+              txt.startsWith('Чикунов') ||
+              txt.startsWith('Визовый') ||
+              txt.startsWith('Директор') ||
+              txt === 'ИМО';
+            const baseFs = isAb ? 7.8 : isDean ? 9.4 : 10;
             return (
               <text
                 key={`tx-${idx}`}
@@ -454,20 +643,47 @@ export function FloorPlan({
 
       {floorNote && <p class="small muted">{floorNote}</p>}
 
+      {routeResult && (
+        <div class="box">
+          <b>
+            {pl.rtTitle}: {routeResult.from.label} → {routeResult.to.label}
+          </b>
+          <ol class="rt-steps">
+            {routeResult.steps.map((st, idx) => (
+              <li key={idx}>{st}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {activeCell && (
         <div class="box">
           <b>{activeCell.lab}</b>
-          <span class="small">
-            {activeCell.id === '1221'
-              ? pl.dean1221
-              : activeCell.id === '1701'
-                ? pl.dean1701
-                : activeCell.id === '1702'
-                  ? pl.dean1702
-                  : activeCell.id === '1709'
-                    ? pl.dean1709
-                    : t.roomInfoTpl.replace('{room}', activeCell.lab || '').replace('{floor}', String(floor))}
-          </span>
+          <span class="small">{specialRoomDesc(activeCell.id, activeCell.lab)}</span>
+          {activeCell.id && (
+            <div class="row" style="margin-top:4px">
+              <button
+                type="button"
+                class="btn ghost"
+                onClick={() => {
+                  setRouteOpen(true);
+                  setFromQuery(activeCell.lab || activeCell.id || '');
+                }}
+              >
+                {pl.rtFromHere}
+              </button>
+              <button
+                type="button"
+                class="btn"
+                onClick={() => {
+                  setRouteOpen(true);
+                  setToQuery(activeCell.lab || activeCell.id || '');
+                }}
+              >
+                {pl.rtToHere}
+              </button>
+            </div>
+          )}
         </div>
       )}
       {searchMsg && <div class="box small">{searchMsg}</div>}
