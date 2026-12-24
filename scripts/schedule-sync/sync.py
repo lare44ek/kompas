@@ -395,9 +395,12 @@ def discover_links(html: str, filter_substr: str = "") -> list[str]:
     return unique
 
 
-def fetch_bytes(url: str) -> bytes:
+def fetch_bytes(url: str, insecure: bool = False) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     ctx = ssl.create_default_context()
+    if insecure:
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
     with urllib.request.urlopen(req, timeout=25, context=ctx) as resp:
         return resp.read()
 
@@ -468,6 +471,7 @@ def main() -> int:
     ap.add_argument("--filter", default="", help="Substring filter for rguk.ru .xlsx paths (e.g. ИИТиЦТ)")
     ap.add_argument("--limit", type=int, default=0, help="Max workbooks to fetch from rguk.ru (0 = all)")
     ap.add_argument("--delay", type=float, default=0.4, help="Delay in seconds between workbook downloads")
+    ap.add_argument("--insecure", action="store_true", help="Skip TLS certificate verification (for incomplete CA chains)")
     args = ap.parse_args()
 
     all_groups: list[dict[str, Any]] = []
@@ -478,7 +482,7 @@ def main() -> int:
             all_groups.extend(parse_workbook(p, p.name))
         summary = write_output(all_groups, args.out, SCHEDULE_URL)
     else:
-        html = fetch_bytes(SCHEDULE_URL).decode("utf-8", errors="replace")
+        html = fetch_bytes(SCHEDULE_URL, insecure=args.insecure).decode("utf-8", errors="replace")
         links = discover_links(html, args.filter)
         if args.limit > 0:
             links = links[: args.limit]
@@ -492,7 +496,7 @@ def main() -> int:
                 idx, path = item
                 url = "https://rguk.ru" + urllib.parse.quote(path)
                 try:
-                    data = fetch_bytes(url)
+                    data = fetch_bytes(url, insecure=args.insecure)
                     xlsx_file = dl_dir / f"wb_{idx}.xlsx"
                     xlsx_file.write_bytes(data)
                     return parse_workbook(xlsx_file, path)

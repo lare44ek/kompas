@@ -28,7 +28,8 @@ jobs:
           python scripts/schedule-sync/sync.py \
             --out app/public/data/schedule \
             --filter "${{ github.event.inputs.filter || '' }}" \
-            --delay 0.35
+            --delay 0.35 \
+            --insecure
       - name: Commit updated schedule JSON if changed
         run: |
           git config user.name "github-actions[bot]"
