@@ -227,6 +227,8 @@ export function FloorPlan({
       : '';
 
   const specialRoomDesc = (id: string | null, lab: string | null): string => {
+    if (id === '1103') return pl.sector1103;
+    if (id === '1132') return pl.keys1132;
     if (id === '1221') return pl.dean1221;
     if (id === '1401') return pl.imo1401;
     if (id === '1403') return pl.imo1403;
@@ -603,6 +605,8 @@ export function FloorPlan({
               txt.startsWith('Чикунов') ||
               txt.startsWith('Визовый') ||
               txt.startsWith('Директор') ||
+              txt.startsWith('Сектор') ||
+              txt === 'Ключи' ||
               txt === 'ИМО';
             const baseFs = isAb ? 7.8 : isDean ? 9.4 : 10;
             return (

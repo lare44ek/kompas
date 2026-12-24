@@ -41,29 +41,50 @@ interface GraphNode {
 interface Edge {
   to: number;
   w: number;
-  kind: 'walk' | 'lift' | 'yard';
+  kind: 'walk' | 'lift' | 'stairs' | 'yard';
 }
+
+// Масштаб 1 этажа относительно верхних этажей Корпуса 1
+const B1_F1_WALK_SCALE = 1.33;
 
 // Осевые линии коридоров 1 этажа Корпуса 1
 const B1_F1_SPINES: [[number, number], [number, number]][] = [
-  // Главный вход и вестибюль
+  // Главный вход, вестибюль и вход в кафе слева (со стороны вестибюля)
   [[535.3, 720], [535.3, 664.8]],
-  [[535.3, 664.8], [535.3, 631]],
-  [[535.3, 631], [535.3, 588]],
-  // Коридор восточного крыла
+  [[535.3, 664.8], [535.3, 595.5]],
+  [[535.3, 595.5], [535.3, 588]],
+  [[535.3, 595.5], [577, 595.5]],
+  // Основной коридор восточного (длинного) крыла
   [[535.3, 664.8], [608, 664.8]],
-  [[608, 664.8], [656, 664.8]],
-  [[656, 664.8], [767, 664.8]],
-  [[767, 664.8], [925, 664.8]],
-  [[925, 664.8], [1068, 664.8]],
-  [[1068, 664.8], [1118, 664.8]],
-  // Лифты вестибюля и кафе
-  [[608, 664.8], [608, 639]],
-  [[656, 664.8], [656, 620]],
-  [[656, 620], [615, 620]],
-  // Северо-восточный холл
-  [[925, 664.8], [925, 618]],
-  [[925, 618], [960, 618]],
+  [[608, 664.8], [631.8, 664.8]],
+  [[631.8, 664.8], [646, 664.8]],
+  [[646, 664.8], [653, 664.8]],
+  [[653, 664.8], [746, 664.8]],
+  [[746, 664.8], [767, 664.8]],
+  [[767, 664.8], [904.5, 664.8]],
+  [[904.5, 664.8], [922.5, 664.8]],
+  [[922.5, 664.8], [1074.2, 664.8]],
+  [[1074.2, 664.8], [1078.5, 664.8]],
+  [[1078.5, 664.8], [1098, 664.8]],
+  [[1098, 664.8], [1118, 664.8]],
+  // Лифты вестибюля, 1132 (Ключи) и лестница у кафе (узел north)
+  [[608, 664.8], [608, 641]],
+  [[631.8, 664.8], [631.8, 652]],
+  [[653, 664.8], [653, 645]],
+  // Обходной коридор мимо парадной лестницы 1–2 этажа к 1103 и 1104
+  [[646, 664.8], [646, 688]],
+  [[646, 688], [746, 688]],
+  [[746, 688], [746, 664.8]],
+  // Боковой проход к 1127, 1128 и 1129
+  [[767, 664.8], [767, 582]],
+  // Проход к 1125
+  [[904.5, 664.8], [904.5, 628]],
+  // Проход к средней лестнице (mid-stair) и 1108
+  [[922.5, 664.8], [922.5, 706]],
+  // Подход к дальним лифтам (south-lift) и проход через 1118 к 1117 и выставочному залу
+  [[1074.2, 664.8], [1074.2, 686]],
+  [[1098, 664.8], [1098, 618]],
+  [[1098, 618], [1076, 618]],
   // Западный коридор (библиотека, актовый зал, туалеты)
   [[535.3, 588], [463, 588]],
   [[463, 588], [334, 588]],
@@ -79,17 +100,46 @@ const B1_F1_SPINES: [[number, number], [number, number]][] = [
   [[447, 540], [447, 478]],
   [[447, 478], [447, 421]],
   [[447, 478], [420, 478]],
-  // Онлайн-зал и лифты стр. 2
+  // Онлайн-зал, лифты и лестница стр. 2 (узел s2)
   [[385, 421], [447, 421]],
   [[447, 421], [565, 421]],
   [[385, 421], [385, 395]],
-  // Коридор спортивного крыла
+  [[395.1, 421], [395.1, 398.5]],
+  // Коридор спортивного крыла и подход к лифтам s2-arm
   [[447, 478], [320, 425]],
-  [[320, 425], [309, 392]],
+  [[320, 425], [315, 410]],
+  [[315, 410], [322, 374]],
+  [[315, 410], [309, 392]],
   [[309, 392], [283, 312]],
   [[283, 312], [255, 226]],
   [[255, 226], [244, 192]]
 ];
+
+// Явные координаты дверей ключевых помещений и шахт 1 этажа Корпуса 1
+const B1_F1_DOORS: Record<string, [number, number]> = {
+  cafe: [581.1, 595.5],
+  '1132': [631.8, 651],
+  '1103': [674, 693.2],
+  '1104': [716, 693.2],
+  '1108': [917, 706],
+  '1125': [904.5, 626.1],
+  '1127': [772.9, 642.5],
+  '1128': [772.9, 620],
+  '1129': [772.9, 582.8],
+  exhibition: [1076, 625.1],
+  '1117': [1098, 625.1],
+  '1118': [1098, 652],
+  'b-online': [441, 411.9],
+  'north-lift': [608, 638.8],
+  'north-stair': [653, 643.9],
+  'f12-stair': [663.4, 675.7],
+  'mid-stair': [922, 681.5],
+  'south-lift': [1074.2, 687.6],
+  'south-stair': [1078.5, 652],
+  's2-hall': [384.8, 394.5],
+  's2-stair': [395.1, 397.7],
+  's2-arm': [322, 374]
+};
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(Math.max(v, lo), hi);
@@ -202,6 +252,14 @@ export function resolveRoomQuery(
     const imo = catalog.find((e) => e.id === '1401');
     if (imo) return imo;
   }
+  if (/^(аттестат|сектор по работе|студенческ)/.test(qClean)) {
+    const sec = catalog.find((e) => e.id === '1103');
+    if (sec) return sec;
+  }
+  if (/^(ключ|keys)/.test(qClean)) {
+    const keys = catalog.find((e) => e.id === '1132');
+    if (keys) return keys;
+  }
 
   // Точное совпадение
   const exact = catalog.filter(
@@ -240,7 +298,7 @@ class CampusRouterGraph {
   nodes: GraphNode[] = [];
   adj: Edge[][] = [];
   roomNode = new Map<string, number>();
-  shaftNodes = new Map<string, number[]>();
+  shaftNodes = new Map<string, { nodes: number[]; kind: 'lift' | 'stairs' }>();
 
   addNode(building: string, floor: number, x: number, y: number, tag?: string): number {
     const id = this.nodes.length;
@@ -259,10 +317,10 @@ class CampusRouterGraph {
     this.adj[b].push({ to: a, w: dist, kind });
   }
 
-  registerShaft(shaftKey: string, nodeId: number) {
-    const arr = this.shaftNodes.get(shaftKey);
-    if (arr) arr.push(nodeId);
-    else this.shaftNodes.set(shaftKey, [nodeId]);
+  registerShaft(shaftKey: string, nodeId: number, kind: 'lift' | 'stairs' = 'lift') {
+    const entry = this.shaftNodes.get(shaftKey);
+    if (entry) entry.nodes.push(nodeId);
+    else this.shaftNodes.set(shaftKey, { nodes: [nodeId], kind });
   }
 }
 
@@ -310,9 +368,12 @@ function buildB1Floor1Subgraph(g: CampusRouterGraph, fl: FloorData) {
     const [tCell, x, y, w, h, v, poly] = raw;
     if (tCell === 'c' || tCell === 'p' || tCell === 'x') continue;
 
-    // Точки контура для поиска ближайшей двери
+    // Явная точка двери для ключевых комнат и активных шахт, иначе поиск по контуру
+    const explicitDoor = v ? B1_F1_DOORS[v] : undefined;
     const samples: [number, number][] = [];
-    if (poly && poly.length >= 3) {
+    if (explicitDoor) {
+      samples.push(explicitDoor);
+    } else if (poly && poly.length >= 3) {
       for (let i = 0; i < poly.length; i++) {
         const p1 = poly[i];
         const p2 = poly[(i + 1) % poly.length];
@@ -352,27 +413,29 @@ function buildB1Floor1Subgraph(g: CampusRouterGraph, fl: FloorData) {
     tr.pts.push([tParam, corNode]);
 
     const doorNode = g.addNode('b1', 1, bestDoor[0], bestDoor[1]);
-    g.addEdge(doorNode, corNode);
+    const doorDist =
+      Math.hypot(bestDoor[0] - bestProj[0], bestDoor[1] - bestProj[1]) * B1_F1_WALK_SCALE;
+    g.addEdge(doorNode, corNode, doorDist);
 
     if ((tCell === 'r' || tCell === 'h' || tCell === 'w') && v && v !== 'Lecture hall') {
       g.roomNode.set(`b1:1:${v}`, doorNode);
     }
 
-    // Лифтовые и лестничные узлы 1 этажа Корпуса 1
-    if (tCell === 'l' && x > 580 && x < 630 && y > 615 && y < 645) {
-      g.registerShaft('b1:north', doorNode);
-    } else if (tCell === 's' && x > 320 && x < 345 && y > 570 && y < 605) {
-      g.registerShaft('b1:south', doorNode);
-    } else if (tCell === 'l' && x > 370 && x < 390 && y > 370 && y < 416) {
-      g.registerShaft('b1:s2', doorNode);
+    // Регистрация активных лифтовых и лестничных шахт 1 этажа по идентификатору
+    if ((tCell === 'l' || tCell === 's') && v) {
+      g.registerShaft(`b1:${v}`, doorNode, tCell === 's' ? 'stairs' : 'lift');
     }
   }
 
-  // Связывание узлов вдоль каждого коридора
+  // Связывание узлов вдоль каждого коридора (масштаб приведён к верхним этажам)
   for (const tr of tracks) {
     tr.pts.sort((a, b) => a[0] - b[0]);
     for (let i = 1; i < tr.pts.length; i++) {
-      g.addEdge(tr.pts[i - 1][1], tr.pts[i][1]);
+      const a = tr.pts[i - 1][1];
+      const b = tr.pts[i][1];
+      const na = g.nodes[a];
+      const nb = g.nodes[b];
+      g.addEdge(a, b, Math.hypot(na.x - nb.x, na.y - nb.y) * B1_F1_WALK_SCALE);
     }
   }
 }
@@ -507,8 +570,8 @@ function buildRectFloorSubgraph(g: CampusRouterGraph, bk: string, floor: number,
     if ((tCell === 'r' || tCell === 'h' || tCell === 'w') && v && v !== 'Lecture hall') {
       g.roomNode.set(`${bk}:${floor}:${v}`, doorNode);
     }
-    if (tCell === 'l' && v) {
-      g.registerShaft(`${bk}:${v}`, doorNode);
+    if ((tCell === 'l' || tCell === 's') && v) {
+      g.registerShaft(`${bk}:${v}`, doorNode, tCell === 's' ? 'stairs' : 'lift');
     }
   }
 
@@ -542,14 +605,17 @@ function buildCampusGraph(bundle: FloorsBundle): CampusRouterGraph {
     }
   }
 
-  // Вертикальные переходы через лифты и лестницы
-  for (const [, nodeIds] of g.shaftNodes.entries()) {
+  // Вертикальные переходы только между разными этажами одной и той же шахты
+  for (const [, entry] of g.shaftNodes.entries()) {
+    const { nodes: nodeIds, kind } = entry;
     for (let i = 0; i < nodeIds.length; i++) {
       for (let j = i + 1; j < nodeIds.length; j++) {
         const na = g.nodes[nodeIds[i]];
         const nb = g.nodes[nodeIds[j]];
-        const penalty = na.floor === nb.floor ? 10 : 140 + Math.abs(na.floor - nb.floor) * 45;
-        g.addEdge(na.id, nb.id, penalty, na.floor === nb.floor ? 'walk' : 'lift');
+        if (na.floor === nb.floor) continue;
+        const diff = Math.abs(na.floor - nb.floor);
+        const penalty = kind === 'lift' ? 130 + diff * 22 : 95 + diff * 55;
+        g.addEdge(na.id, nb.id, penalty, kind);
       }
     }
   }
@@ -667,10 +733,22 @@ export function findIndoorRoute(
           })
         );
       } else {
-        // Промежуточный переход между крыльями
-        if (si > 0 && seg.floor === 4 && seg.endKind === 'lift') {
+        // Промежуточный переход между крыльями (только для Корпуса 1)
+        if (
+          si > 0 &&
+          seg.building === 'b1' &&
+          seg.floor === 4 &&
+          seg.startKind === 'lift' &&
+          seg.endKind === 'lift'
+        ) {
           steps.push(pl.rtStepBridge || 'Cross the 4th-floor passage to str. 2 lift.');
-        } else if (si > 0 && seg.floor === 1 && seg.endKind === 'lift') {
+        } else if (
+          si > 0 &&
+          seg.building === 'b1' &&
+          seg.floor === 1 &&
+          seg.startKind === 'lift' &&
+          seg.endKind === 'lift'
+        ) {
           steps.push(pl.rtStepHall1 || 'Walk through the floor 1 hall to the lift.');
         }
         steps.push(
