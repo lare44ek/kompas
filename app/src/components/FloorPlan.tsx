@@ -458,6 +458,9 @@ export function FloorPlan({
                 <pattern id="fpStPwa" width="5" height="5" patternUnits="userSpaceOnUse">
                   <path d="M0 2.5H5" class="fp-stl" />
                 </pattern>
+                <pattern id="fpStVPwa" width="5" height="5" patternUnits="userSpaceOnUse">
+                  <path d="M2.5 0V5" class="fp-stl" />
+                </pattern>
               </defs>
               <g class="fp-ub">
                 {floorData.out && <path d={`M${floorData.out.map((q) => q.join(' ')).join('L')}Z`} />}
@@ -484,6 +487,7 @@ export function FloorPlan({
                         class="fp-tx"
                         x={gx + gw / 2}
                         y={gy + ghH / 2}
+                        transform={ghH > gw * 1.3 ? `rotate(-90 ${gx + gw / 2} ${gy + ghH / 2})` : undefined}
                         style={`font-size:${9.5 / Math.sqrt(zoom)}px`}
                       >
                         {trPlan(glbl)}
@@ -498,7 +502,17 @@ export function FloorPlan({
                   const isSel = (!!c.id && c.id === selectedRoom) || isEndCell(c.id);
                   const isStart = isStartCell(c.id);
                   if (c.t === 's') {
-                    return <rect key={c.i} class="fp-s" x={c.x} y={c.y} width={c.w} height={c.h} />;
+                    return (
+                      <rect
+                        key={c.i}
+                        class="fp-s"
+                        x={c.x}
+                        y={c.y}
+                        width={c.w}
+                        height={c.h}
+                        style={c.w > c.h * 1.15 ? 'fill:url(#fpStVPwa)' : undefined}
+                      />
+                    );
                   }
                   if (c.t === 'l') {
                     return (
@@ -516,8 +530,8 @@ export function FloorPlan({
                   let tiers = '';
                   if (c.t === 'h') {
                     for (let k = 1; k <= 6; k++) {
-                      const tx = c.x + c.w * (0.05 + k * 0.06);
-                      tiers += `M${tx} ${c.y + c.h * 0.12}V${c.y + c.h * 0.88}`;
+                      const ty = c.y + c.h * (0.08 + k * 0.06);
+                      tiers += `M${c.x + c.w * 0.12} ${ty}H${c.x + c.w * 0.88}`;
                     }
                   }
                   return (
